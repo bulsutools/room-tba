@@ -3,6 +3,7 @@
 **Repo:** bulsutools/room-tba  
 **Workspace:** `/home/kaoru/work/bulsutools/room-tba`  
 **Branch:** `docs/multi-campus-exploration`  
+**Issue:** [#1](https://github.com/bulsutools/room-tba/issues/1) · **Draft PR:** [#2](https://github.com/bulsutools/room-tba/pull/2)  
 **Read first:** [AGENTS.md](../AGENTS.md), [docs/agent-contract.md](agent-contract.md), [src/campus.config.ts](../src/campus.config.ts), [src/pages/wiki/fork-for-your-campus.astro](../src/pages/wiki/fork-for-your-campus.astro)
 
 ## North star
