@@ -50,3 +50,4 @@ data/final-exams-*.json
 !data/final-exams-sample.json
 .vercel
 .env*.local
+.env*
