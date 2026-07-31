@@ -1,9 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { JEEPNEY_ROUTES } from "@constants/jeepney-routes";
-import {
-  getTransitStopPath,
-  parseTransitPathname,
-} from "./transit-urls";
+import { getTransitStopPath, parseTransitPathname } from "./transit-urls";
 
 describe("transit URLs", () => {
   it("parses a transit pathname", () => {

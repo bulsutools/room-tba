@@ -165,7 +165,7 @@
     {
       "buildingName": "E-Library",
       "lat": 14.8574,
-      "lon": 120.8140,
+      "lon": 120.814,
       "buildingType": "non-admin",
       "pad": "campus-1",
       "directions": "Campus 1 electronic library."
@@ -214,7 +214,7 @@
     {
       "name": "Campus 1 main gate area",
       "category": "landmark",
-      "lat": 14.8570,
+      "lat": 14.857,
       "lon": 120.8128,
       "description": "Approximate Campus 1 entry along MacArthur Highway / Guinhawa."
     },
@@ -222,7 +222,7 @@
       "name": "Campus 2 gate area",
       "category": "landmark",
       "lat": 14.8588,
-      "lon": 120.8170,
+      "lon": 120.817,
       "description": "Approximate Campus 2 annex entry across from Campus 1."
     }
   ]
