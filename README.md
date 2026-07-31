@@ -23,7 +23,7 @@ _Buildings, colleges, and "where is Federizo?" on the BulSU Malolos Campus 1 + C
 
 No account needed to browse. Editors fix pins in the same app (`/?editor=login`).
 
-> **Data note:** First pins come from `data/bulsu-seed.json` (approximate). Room schedules and class search need a registrar importer later — AMIS/UPLB scripts do not apply here. Wrong building? [Open an issue](https://github.com/bulsutools/room-tba/issues/new/choose) or drag the pin after editor login.
+> **Data note:** Seed file keeps **colleges only**. Building/place pins start empty — add them in the map editor. Room schedules need a registrar importer later (AMIS/UPLB scripts do not apply). Wrong data? [Open an issue](https://github.com/bulsutools/room-tba/issues/new/choose).
 
 ---
 
@@ -86,7 +86,7 @@ cp .env.example .env.local
 # Fill DATABASE_URL (Neon), ADMIN_PASSWORD, ADMIN_SESSION_SECRET, PUBLIC_MAPTILER_KEY
 
 bun install
-bun run setup:bulsu   # schema push if needed + seed Campus 1/2 pins
+bun run setup:bulsu   # schema push if needed + seed colleges (pins empty)
 bunx astro dev --port 4331
 ```
 
@@ -99,7 +99,7 @@ Dry-run: `bun run seed:bulsu -- --dry-run`
 
 | Surface | Where |
 | --- | --- |
-| Building / place pins | Map editor or `data/bulsu-seed.json` + `bun run seed:bulsu` |
+| Building / place pins | Map editor (seed file leaves these empty on purpose) |
 | Jeepney routes | `src/constants/jeepney-routes.ts` (empty today) |
 | College / building copy | Side panel editor |
 | Photos | Event/image upload when R2 is configured |
@@ -110,7 +110,7 @@ Dry-run: `bun run seed:bulsu -- --dry-run`
 | Command | Does what |
 | --- | --- |
 | `bun run setup:bulsu` | First-run: env check, schema push if needed, seed |
-| `bun run seed:bulsu` | Upsert colleges / buildings / places from `data/bulsu-seed.json` |
+| `bun run seed:bulsu` | Upsert from `data/bulsu-seed.json` (colleges today; buildings/places when filled) |
 | `bunx astro dev --port 4331` | Dev server (4321 often taken by other projects) |
 | `bun run build` | Production build (**needs** `DATABASE_URL`) |
 | `bun test src/lib src/constants` | Unit tests |
@@ -128,7 +128,7 @@ Optional env vars: [`.env.example`](.env.example). Set `PUBLIC_APP_ENV=staging` 
 ```
 room-tba/
   src/campus.config.ts     BulSU site + map bounds
-  data/bulsu-seed.json     First Campus 1/2 pins
+  data/bulsu-seed.json     Colleges (+ empty buildings/places)
   scripts/seed-bulsu-campus.ts
   scripts/first-run-bulsu.ts
   drizzle/                 schema + migrations
