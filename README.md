@@ -4,7 +4,7 @@
 
 **Saan sa BulSU Malolos ang \___?**
 
-[![Live app](https://img.shields.io/badge/open-room--tba.vercel.app-maroon?style=for-the-badge)](https://room-tba.vercel.app)
+[![Live app](https://img.shields.io/badge/open-bulsu--room--tba.vercel.app-maroon?style=for-the-badge)](https://bulsu-room-tba.vercel.app)
 [![MIT](https://img.shields.io/badge/license-MIT-brightgreen?style=flat-square)](LICENSE)
 [![Bun](https://img.shields.io/badge/bun-1.3+-black?style=flat-square&logo=bun)](https://bun.sh)
 [![Astro](https://img.shields.io/badge/Astro-7-BC52EE?style=flat-square&logo=astro)](https://astro.build)
