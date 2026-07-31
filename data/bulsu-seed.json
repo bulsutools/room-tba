@@ -1,0 +1,229 @@
+{
+  "meta": {
+    "campus": "BulSU Malolos Campus 1 + Campus 2",
+    "note": "Approximate pins for first map. Editors should drag to correct spots. Coords are lon/lat."
+  },
+  "colleges": [
+    {
+      "collegeName": "College of Science",
+      "websiteLink": "https://www.bulsu.edu.ph/"
+    },
+    {
+      "collegeName": "College of Arts and Letters",
+      "websiteLink": "https://www.bulsu.edu.ph/"
+    },
+    {
+      "collegeName": "College of Architecture and Fine Arts",
+      "websiteLink": "https://www.bulsu.edu.ph/"
+    },
+    {
+      "collegeName": "College of Engineering",
+      "websiteLink": "https://www.bulsu.edu.ph/"
+    },
+    {
+      "collegeName": "College of Industrial Technology",
+      "websiteLink": "https://www.bulsu.edu.ph/"
+    },
+    {
+      "collegeName": "College of Information and Communications Technology",
+      "websiteLink": "https://www.bulsu.edu.ph/"
+    },
+    {
+      "collegeName": "College of Nursing",
+      "websiteLink": "https://www.bulsu.edu.ph/"
+    },
+    {
+      "collegeName": "College of Education",
+      "websiteLink": "https://www.bulsu.edu.ph/"
+    },
+    {
+      "collegeName": "Laboratory High School",
+      "websiteLink": "https://www.bulsu.edu.ph/"
+    },
+    {
+      "collegeName": "College of Law",
+      "websiteLink": "https://www.bulsu.edu.ph/"
+    },
+    {
+      "collegeName": "College of Hospitality and Tourism Management",
+      "websiteLink": "https://www.bulsu.edu.ph/"
+    },
+    {
+      "collegeName": "College of Business Education and Accountancy",
+      "websiteLink": "https://www.bulsu.edu.ph/"
+    },
+    {
+      "collegeName": "College of Social Sciences and Philosophy",
+      "websiteLink": "https://www.bulsu.edu.ph/"
+    },
+    {
+      "collegeName": "College of Criminal Justice Education",
+      "websiteLink": "https://www.bulsu.edu.ph/"
+    },
+    {
+      "collegeName": "College of Sports, Exercise and Recreation",
+      "websiteLink": "https://www.bulsu.edu.ph/"
+    }
+  ],
+  "buildings": [
+    {
+      "buildingName": "Federizo Hall",
+      "lat": 14.85833,
+      "lon": 120.81472,
+      "buildingType": "non-admin",
+      "pad": "campus-1",
+      "directions": "Campus 1. Home to College of Science, College of Arts and Letters, College of Architecture and Fine Arts, and parts of CSER."
+    },
+    {
+      "buildingName": "Natividad Hall",
+      "lat": 14.8579,
+      "lon": 120.8142,
+      "buildingType": "non-admin",
+      "pad": "campus-1",
+      "directions": "Campus 1. College of Engineering (with COE Building 2 on Campus 2)."
+    },
+    {
+      "buildingName": "Alvarado Hall",
+      "lat": 14.8575,
+      "lon": 120.8137,
+      "buildingType": "non-admin",
+      "pad": "campus-1",
+      "directions": "Campus 1. College of Industrial Technology. HR office is on the 4th floor for now."
+    },
+    {
+      "buildingName": "Pimentel Hall",
+      "lat": 14.8572,
+      "lon": 120.8145,
+      "buildingType": "non-admin",
+      "pad": "campus-1",
+      "directions": "Campus 1. College of Information and Communications Technology and College of Nursing."
+    },
+    {
+      "buildingName": "Carpio Hall",
+      "lat": 14.8569,
+      "lon": 120.8139,
+      "buildingType": "non-admin",
+      "pad": "campus-1",
+      "directions": "Campus 1. College of Education and Laboratory High School."
+    },
+    {
+      "buildingName": "College of Law Building",
+      "lat": 14.8586,
+      "lon": 120.8135,
+      "buildingType": "non-admin",
+      "pad": "campus-1",
+      "directions": "Campus 1. College of Law."
+    },
+    {
+      "buildingName": "CHTM Building",
+      "lat": 14.8588,
+      "lon": 120.8149,
+      "buildingType": "non-admin",
+      "pad": "campus-1",
+      "directions": "Campus 1. College of Hospitality and Tourism Management."
+    },
+    {
+      "buildingName": "CBEA Building",
+      "lat": 14.8577,
+      "lon": 120.8154,
+      "buildingType": "non-admin",
+      "pad": "campus-1",
+      "directions": "Campus 1. Behind SRC on the CS side. College of Business Education and Accountancy."
+    },
+    {
+      "buildingName": "Mendoza Hall",
+      "lat": 14.8566,
+      "lon": 120.8148,
+      "buildingType": "non-admin",
+      "pad": "campus-1",
+      "directions": "Campus 1. College of Social Sciences and Philosophy (CSSP)."
+    },
+    {
+      "buildingName": "CCJE Building",
+      "lat": 14.8565,
+      "lon": 120.8151,
+      "buildingType": "non-admin",
+      "pad": "campus-1",
+      "directions": "Campus 1. Newer building beside Mendoza Hall. College of Criminal Justice Education."
+    },
+    {
+      "buildingName": "Valencia Hall",
+      "lat": 14.8581,
+      "lon": 120.8156,
+      "buildingType": "non-admin",
+      "pad": "campus-1",
+      "directions": "Campus 1 multipurpose hall: sports, orientations, concerts. CSER also uses space in front of Valencia and Federizo."
+    },
+    {
+      "buildingName": "Student Recreation Center",
+      "lat": 14.8578,
+      "lon": 120.8158,
+      "buildingType": "non-admin",
+      "pad": "campus-1",
+      "directions": "Campus 1 SRC. CBEA building sits behind it toward the CS side."
+    },
+    {
+      "buildingName": "E-Library",
+      "lat": 14.8574,
+      "lon": 120.8140,
+      "buildingType": "non-admin",
+      "pad": "campus-1",
+      "directions": "Campus 1 electronic library."
+    },
+    {
+      "buildingName": "COE Building 2",
+      "lat": 14.8594,
+      "lon": 120.8182,
+      "buildingType": "non-admin",
+      "pad": "campus-2",
+      "directions": "Campus 2 (annex / former PIA lot). College of Engineering Building 2."
+    },
+    {
+      "buildingName": "CAFA Building Phase 1",
+      "lat": 14.8591,
+      "lon": 120.8176,
+      "buildingType": "non-admin",
+      "pad": "campus-2",
+      "directions": "Campus 2. College of Architecture and Fine Arts expansion (Phase 1)."
+    },
+    {
+      "buildingName": "Research Building",
+      "lat": 14.8597,
+      "lon": 120.8188,
+      "buildingType": "non-admin",
+      "pad": "campus-2",
+      "directions": "Campus 2. Abandoned former SMART research building near the PE area."
+    },
+    {
+      "buildingName": "Campus 2 PE Building",
+      "lat": 14.8599,
+      "lon": 120.8192,
+      "buildingType": "non-admin",
+      "pad": "campus-2",
+      "directions": "Campus 2 PE facility near the contested carabao / research strip."
+    }
+  ],
+  "places": [
+    {
+      "name": "BulSU Hospital / Sports Complex (under construction)",
+      "category": "landmark",
+      "lat": 14.8602,
+      "lon": 120.8196,
+      "description": "Campus 2 hospital and sports complex under construction. Pin for orientation only."
+    },
+    {
+      "name": "Campus 1 main gate area",
+      "category": "landmark",
+      "lat": 14.8570,
+      "lon": 120.8128,
+      "description": "Approximate Campus 1 entry along MacArthur Highway / Guinhawa."
+    },
+    {
+      "name": "Campus 2 gate area",
+      "category": "landmark",
+      "lat": 14.8588,
+      "lon": 120.8170,
+      "description": "Approximate Campus 2 annex entry across from Campus 1."
+    }
+  ]
+}
