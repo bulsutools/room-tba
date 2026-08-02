@@ -11,7 +11,7 @@
 
 _Buildings, colleges, and "where is Federizo?" on the BulSU Malolos Campus 1 + Campus 2 map._
 
-[Open the map](https://room-tba.vercel.app) · [Report wrong data](https://github.com/bulsutools/room-tba/issues/new/choose) · [Upstream Room TBA](https://github.com/uplbtools/room-tba)
+[Open the map](https://bulsu-room-tba.vercel.app) · [Report wrong data](https://github.com/bulsutools/room-tba/issues/new/choose) · [Upstream Room TBA](https://github.com/uplbtools/room-tba)
 
 </div>
 
