@@ -1,8 +1,13 @@
 /// <reference types="astro/client" />
 
+import type { SupabaseClient, User } from "@supabase/supabase-js";
+
 declare namespace App {
   interface Locals {
-    /** Signed-in editor identity resolved by middleware (HMAC cookie). */
+    supabase?: SupabaseClient;
+    supabaseUser?: User;
+    supabaseCacheHeaders?: Record<string, string>;
+    /** Signed-in editor identity resolved by middleware (cookie or Supabase). */
     editorUser?: import("@lib/admin/auth").SessionUser;
   }
 }

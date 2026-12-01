@@ -220,9 +220,40 @@ export default defineConfig({
         {
           // workerd cannot compile hb.wasm from bytes; satori gets a
           // pre-compiled module via src/lib/harfbuzzjs-worker.ts instead.
+          // The node/E2E build compiles the same wasm from bytes itself.
           find: /^harfbuzzjs$/,
           replacement: fileURLToPath(
-            new URL("./src/lib/harfbuzzjs-worker.ts", import.meta.url),
+            new URL(
+              e2eNodeAdapter
+                ? "./src/lib/harfbuzzjs-node.ts"
+                : "./src/lib/harfbuzzjs-worker.ts",
+              import.meta.url,
+            ),
+          ),
+        },
+        {
+          // `*.wasm?module` only resolves in the Cloudflare build; the
+          // node/E2E build uses inline data URIs instead.
+          find: "og-wasm-runtime",
+          replacement: fileURLToPath(
+            new URL(
+              e2eNodeAdapter
+                ? "./src/lib/og-wasm-node.ts"
+                : "./src/lib/og-wasm.ts",
+              import.meta.url,
+            ),
+          ),
+        },
+        {
+          // workerd-only global patches for the harfbuzzjs emscripten glue.
+          find: "og-hbjs-shim",
+          replacement: fileURLToPath(
+            new URL(
+              e2eNodeAdapter
+                ? "./src/lib/og-hbjs-shim-node.ts"
+                : "./src/lib/og-hbjs-shim.ts",
+              import.meta.url,
+            ),
           ),
         },
       ],
@@ -268,8 +299,13 @@ export default defineConfig({
         context: "server",
         optional: true,
       }),
-      // Google OAuth client ID (public, for client-side config check)
-      PUBLIC_GOOGLE_CLIENT_ID: envField.string({
+      // Supabase JS client (Auth, Realtime, Storage). Separate from DATABASE_URL.
+      PUBLIC_SUPABASE_URL: envField.string({
+        access: "public",
+        context: "client",
+        optional: true,
+      }),
+      PUBLIC_SUPABASE_PUBLISHABLE_KEY: envField.string({
         access: "public",
         context: "client",
         optional: true,
@@ -313,21 +349,16 @@ export default defineConfig({
         context: "server",
         optional: true,
       }),
-      // Direct Google OAuth sign-in (/api/auth/google/*), replacing Supabase
-      // Auth. Both unset = Google sign-in reports "not configured".
-      GOOGLE_CLIENT_ID: envField.string({
+      // Mixed into the PBKDF2 salt for admin/account passwords
+      // (src/lib/auth/password-hash.ts). Optional locally; production warns
+      // at runtime when unset. Worker secret: `wrangler secret put`.
+      PASSWORD_PEPPER: envField.string({
         access: "secret",
         context: "server",
         optional: true,
       }),
-      GOOGLE_CLIENT_SECRET: envField.string({
-        access: "secret",
-        context: "server",
-        optional: true,
-      }),
-      // Optional override for the login callback redirect_uri registered in
-      // Google Cloud Console; defaults to <site>/api/auth/google/callback.
-      GOOGLE_REDIRECT_URI: envField.string({
+      // PBKDF2 iteration override; default 10_000 when unset.
+      PASSWORD_KDF_ITERATIONS: envField.string({
         access: "secret",
         context: "server",
         optional: true,
