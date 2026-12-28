@@ -4,7 +4,6 @@ import {
   ROUTE_GEOMETRY_NOTES,
   deriveRouteLineFromStops,
   resolveRouteGeometry,
-  transitOperatorLabel,
   type JeepneyStop,
   type StoredRouteGeometry,
   BUNDLED_BUS_ROUTES,
@@ -120,8 +119,7 @@ describe("resolveRouteGeometry", () => {
 describe("jeepney-geometries.json", () => {
   test("every entry declares a source and a drawable line", () => {
     const entries = Object.entries(stored);
-    // This fork ships no transit geometry yet; the check still guards any
-    // entries a future campus adds.
+    expect(entries.length).toBeGreaterThan(0);
     for (const [id, entry] of entries) {
       expect(["osm-relation", "routed"], id).toContain(entry.source);
       // Provenance is the point of this file; an entry without it is unauditable.
@@ -129,7 +127,7 @@ describe("jeepney-geometries.json", () => {
       expect(entry.geometry.type, id).toBe("LineString");
       expect(entry.geometry.coordinates.length, id).toBeGreaterThan(1);
       for (const [lon, lat] of entry.geometry.coordinates) {
-        // GeoJSON is lon-first; a swapped pair would put the campus in Somalia.
+        // GeoJSON is lon-first; a swapped pair would put UPLB in Somalia.
         expect(lon, id).toBeGreaterThan(100);
         expect(lat, id).toBeLessThan(90);
       }
@@ -145,21 +143,9 @@ describe("jeepney-geometries.json", () => {
   });
 });
 
-describe("transitOperatorLabel", () => {
-  test("labels each operator and defaults legacy rows to jeepney", () => {
-    expect(transitOperatorLabel("jeepney")).toBe("Jeepney");
-    expect(transitOperatorLabel("bus")).toBe("Bus");
-    expect(transitOperatorLabel("tricycle")).toBe("Tricycle");
-    expect(transitOperatorLabel(undefined)).toBe("Jeepney");
-  });
-});
-
 describe("JEEPNEY_ROUTES data", () => {
-  test("BulSU fork ships empty routes until contributors add Malolos transit", () => {
-    expect(JEEPNEY_ROUTES).toEqual([]);
-  });
-
-  test("every present route has a real fare and a non-mock description", () => {
+  test("every route has a real fare and a non-mock description", () => {
+    expect(JEEPNEY_ROUTES.length).toBeGreaterThan(0);
     for (const route of JEEPNEY_ROUTES) {
       expect(route.fare.regular).toBeGreaterThan(0);
       expect(route.fare.discounted).toBeGreaterThan(0);
@@ -175,16 +161,14 @@ describe("JEEPNEY_ROUTES data", () => {
 });
 
 describe("withBundledRoutes", () => {
-  test("returns database rows unchanged while no bundled routes ship", () => {
-    const dbRoute: import("./jeepney-routes.js").JeepneyRoute = {
-      id: "campus-loop",
-      name: "From the database",
-      description: "Seeded row.",
-      color: "#000",
-      fare: { regular: 15, discounted: 12 },
-      stops: [stop("A", 14.1, 121.2), stop("B", 14.3, 121.4)],
-    };
-    expect(withBundledRoutes([dbRoute])).toEqual([dbRoute]);
+  test("adds bundled routes the database does not have, keeping database rows", () => {
+    const dbKaliwa = { ...JEEPNEY_ROUTES[0]!, name: "From the database" };
+    const merged = withBundledRoutes([dbKaliwa]);
+    expect(merged[0]).toBe(dbKaliwa);
+    expect(merged.map((r) => r.id)).toContain("snodlob");
+    expect(merged.map((r) => r.id)).toEqual(
+      expect.arrayContaining(["uplb-to-buendia", "buendia-to-uplb"]),
+    );
   });
 
   test("bundled buses have a drawn line", () => {
@@ -192,5 +176,14 @@ describe("withBundledRoutes", () => {
       const geometry = (jeepneyGeometries as Record<string, unknown>)[route.id];
       expect(geometry).toBeDefined();
     }
+  });
+
+  test("replaces a cached route that lost its stops", () => {
+    const empty = {
+      ...JEEPNEY_ROUTES.find((r) => r.id === "snodlob")!,
+      stops: [],
+    };
+    const merged = withBundledRoutes([empty]);
+    expect(merged.find((r) => r.id === "snodlob")?.stops.length).toBe(21);
   });
 });

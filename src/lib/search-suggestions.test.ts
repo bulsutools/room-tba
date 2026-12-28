@@ -14,7 +14,6 @@ import {
   scoreRooms,
 } from "./search-suggestions";
 import type { BuildingData, ClassMapValue, OrgData } from "./types";
-import type { FacilityRecord } from "./facility-status";
 
 function building(name: string): BuildingData {
   return { buildingName: name, lat: 14.16, lon: 121.24 } as BuildingData;
@@ -165,74 +164,6 @@ describe("buildEntitySuggestions", () => {
   });
 });
 
-describe("facility status suggestions (#11)", () => {
-  const facilities: FacilityRecord[] = [
-    {
-      id: "coe-b2-f3-cr",
-      type: "restroom",
-      building: "COE Building 2",
-      floor: 3,
-      room: "CR FB",
-      verifiedAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
-      attributes: { cleanliness: 4, bidet: true, pwdAccessible: true },
-    },
-    {
-      id: "ics-lab-1",
-      type: "computer_lab",
-      building: "Institute of Computer Science (ICS)",
-      room: "IC LAB 1",
-      verifiedAt: new Date(Date.now() - 60 * 60 * 1000).toISOString(),
-      attributes: { unitsFree: 12, unitsTotal: 30 },
-    },
-  ];
-
-  const data = {
-    ...emptyData,
-    filteredBuildings: [
-      building("COE Building 2"),
-      building("Institute of Computer Science (ICS)"),
-    ],
-    facilityRecords: facilities,
-  };
-
-  it("returns buildings for CR queries with a stat secondary line", () => {
-    const suggestions = buildEntitySuggestions("cr", data);
-    const hit = suggestions.find((s) => s.value === "COE Building 2");
-    expect(hit?.category).toBe("building");
-    expect(hit?.secondary).toContain("cleanliness 4/5");
-    // Lab building has no restroom records — must not surface for "cr".
-    expect(
-      suggestions.some((s) => s.value.includes("Institute of Computer")),
-    ).toBe(false);
-  });
-
-  it("ranks the cleaner/fresher building first for generic queries", () => {
-    const suggestions = buildEntitySuggestions("restroom", data);
-    expect(suggestions[0]?.value).toBe("COE Building 2");
-  });
-
-  it("matches computer lab queries and room labels", () => {
-    const byType = buildEntitySuggestions("computer lab", data);
-    expect(byType.some((s) => s.value.includes("Institute of Computer"))).toBe(
-      true,
-    );
-    const byLabel = buildEntitySuggestions("IC LAB", data);
-    expect(byLabel.some((s) => s.value.includes("Institute of Computer"))).toBe(
-      true,
-    );
-  });
-
-  it("narrows restroom matches by attribute keywords", () => {
-    const withPwd = buildEntitySuggestions("pwd cr", data);
-    expect(withPwd.some((s) => s.value === "COE Building 2")).toBe(true);
-  });
-
-  it("does not dump facilities for unrelated queries", () => {
-    const suggestions = buildEntitySuggestions("physics", data);
-    expect(suggestions.every((s) => s.value !== "COE Building 2")).toBe(true);
-  });
-});
-
 describe("rankSuggestions", () => {
   it("puts an exact alias (PS) above word-prefix and mid-word hits", () => {
     const buildings = [
@@ -269,7 +200,7 @@ describe("rankSuggestions", () => {
       ...scoreEntities("phys", { ...emptyData, filteredBuildings: buildings }),
       ...scoreAliases(
         "phys",
-        [{ alias: "SciHall", value: "Physical Sciences Building" }],
+        [{ alias: "PhySci", value: "Physical Sciences Building" }],
         buildings,
       ),
     ]);
@@ -279,16 +210,16 @@ describe("rankSuggestions", () => {
 
   it("resolves a place alias to the place", () => {
     const [hit] = scoreAliases(
-      "rm",
-      [{ alias: "RM", value: "Rizal Monument", targetType: "place" }],
+      "oble",
+      [{ alias: "Oble", value: "Oblation", targetType: "place" }],
       [],
-      [{ name: "Rizal Monument", lat: 14.165, lon: 121.24 }],
+      [{ name: "Oblation", lat: 14.165, lon: 121.24 }],
     );
     expect(hit).toMatchObject({
-      value: "Rizal Monument",
+      value: "Oblation",
       category: "place",
       lat: 14.165,
-      secondary: "RM",
+      secondary: "Oble",
       score: MATCH.exact,
     });
   });
@@ -431,5 +362,39 @@ describe("enterAction", () => {
         { value: "Kinetics", category: "building", score: 3 },
       ]),
     ).toEqual({ kind: "expand" });
+  });
+});
+
+describe("trail rows", () => {
+  it("rank with places and stay distinct per stop", () => {
+    const ranked = rankSuggestions([
+      {
+        value: "Maria Makiling Trail Station 1 (trailhead)",
+        category: "place",
+        score: MATCH.wordPrefix,
+      },
+      {
+        value: "Makiling Trail",
+        category: "trail",
+        trailStopId: null,
+        score: MATCH.exact,
+      },
+      {
+        value: "Station 13",
+        category: "trail",
+        trailStopId: "station-13",
+        score: MATCH.prefix,
+      },
+    ]);
+    expect(ranked.map((s) => s.value)).toEqual([
+      "Makiling Trail",
+      "Station 13",
+      "Maria Makiling Trail Station 1 (trailhead)",
+    ]);
+    expect(groupSuggestions(ranked)).toEqual([{ label: null, items: ranked }]);
+    expect(enterAction(ranked)).toEqual({
+      kind: "select",
+      suggestion: ranked[0],
+    });
   });
 });

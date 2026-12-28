@@ -9,7 +9,7 @@ import {
 describe("placesQueryText", () => {
   test("pins generic names to the campus", () => {
     expect(placesQueryText("Main Library")).toBe(
-      "Main Library, Bulacan State University Malolos",
+      "Main Library, University of the Philippines Los Baños",
     );
   });
 });
@@ -19,7 +19,7 @@ describe("namesPlausiblyMatch", () => {
     expect(
       namesPlausiblyMatch(
         "Physical Sciences Building",
-        "BULSU Physical Sciences Bldg",
+        "UPLB Physical Sciences Bldg",
       ),
     ).toBe(true);
   });
@@ -67,7 +67,7 @@ describe("classify", () => {
   test("wrongly named result never flags, whatever the distance", () => {
     expect(
       classify(
-        { ...hit, name: "Malolos Municipal Hall" },
+        { ...hit, name: "Los Baños Municipal Hall" },
         "Graduate School Building",
         500,
         DEFAULT_FLAG_THRESHOLD_M,

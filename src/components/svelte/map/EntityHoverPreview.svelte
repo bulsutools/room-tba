@@ -31,7 +31,7 @@
   const dormBadge = $derived(
     preview?.kind === "dorm"
       ? preview.isUpManaged
-        ? "Campus-managed dorm"
+        ? "UP-managed dorm"
         : "Private dorm"
       : null,
   );

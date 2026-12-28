@@ -6,7 +6,7 @@ Production-grade test pyramid for CI and local development.
 
 | Command | What |
 | -------------------------------- | ------------------------------------------------------------ |
-| `bun test src/lib src/constants` | Unit tests (Bun; excludes `*.store.test.ts`) |
+| `bun run test` | Unit tests (Bun; `src/lib`, `src/constants`, `scripts`; excludes `*.store.test.ts` / `*.component.test.ts`) |
 | `bun run test:components` | Vitest store + Svelte component tests |
 | `bun run test:integration` | HTTP + service tests (E2E DB; service-only without preview) |
 | `bun run test:integration:live` | Same as CI: `build:e2e` → preview → integration (incl. HTTP) |
@@ -30,7 +30,7 @@ E2E runs `serve:e2e`, which rebuilds with `@astrojs/node` because `@astrojs/verc
 
 ## CI (every PR push, including drafts)
 
-- **CI / verify**: Biome format, ESLint, unit, components, PWA legal, prod build (~5–8 min)
+- **CI / verify**: Biome format + lint, `check:readme`, `check:undefined-names`, `check:test-inventory`, unit, components, PWA legal, prod build, wiki links (~5–8 min)
 - **CI / migrations**: migrate a throwaway run schema on the E2E DB, then check its tables (~2 min)
 - **CI / feature retirement**: a deleted `src/pages/` entry must retire or repurpose an automated spec and refresh `docs/test-inventory.md`.
 
@@ -106,7 +106,7 @@ Do **not** switch to the transaction pooler (port 6543) to raise the ceiling: `S
 
 - **E2E advisory**: axe, touch drag, offline, jeepney, etc. (gated like blocking)
 - **Bundle advisory**: PWA JS size budget (gated like blocking)
-- **Staging smoke**: read-only Playwright against live `staging.room-tba.bulsu.tools` (non-blocking)
+- **Staging smoke**: read-only Playwright against live `staging.room-tba.uplb.tools` (non-blocking)
 
 ## Databases
 
@@ -125,14 +125,14 @@ cp .env.example .env.staging  # optional: staging smoke / preview DB only
 
 GitHub Actions uses secrets `E2E_DATABASE_URL`, `E2E_ADMIN_PASSWORD`, `E2E_ADMIN_SESSION_SECRET`.
 
-## Class imports: never in CI
+## AMIS: never in CI
 
-Do **not** run live class imports in CI. Unit tests use fixture JSON only.
+Do **not** run `import:amis-classes, fetch` in CI. The script exits when `CI=true` and `, fetch` is passed. Unit tests use fixture JSON only.
 
 ## Manual only
 
 - Subjective visual polish
-- Registrar class live fetch (maintainer runbook)
+- AMIS live fetch (maintainer runbook)
 - Mobile drag “feel”
 - Post-deploy prod spot-check
 - Contributor proposal staging QA: [contributor-proposal-qa.md](contributor-proposal-qa.md). It is read-only except for deliberately submitted throwaway proposals that are promptly withdrawn or rejected.

@@ -18,7 +18,7 @@
     <CommunityPlatformLink
       brand="facebook"
       href={FACEBOOK_URL}
-      label="BulSU Tools on Facebook"
+      label="UPLB Tools on Facebook"
       onclick={onfollow}
     />
   </li>
@@ -26,7 +26,7 @@
     <CommunityPlatformLink
       brand="instagram"
       href={INSTAGRAM_URL}
-      label="BulSU Tools on Instagram"
+      label="UPLB Tools on Instagram"
       onclick={onfollow}
     />
   </li>

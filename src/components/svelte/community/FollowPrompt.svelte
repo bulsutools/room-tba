@@ -27,7 +27,7 @@
 </script>
 
 {#if !retired}
-  <aside class="follow-prompt" aria-label="Follow BulSU Tools">
+  <aside class="follow-prompt" aria-label="Follow UPLB Tools">
     <div class="follow-prompt__body">
       <FollowUpdates {note} onfollow={() => retire("followed")} />
     </div>

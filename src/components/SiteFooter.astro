@@ -2,8 +2,7 @@
 import {
   COMMUNITY_LINKS,
   LEGAL_LINKS,
-  ORG_LABEL,
-  ORG_URL,
+  UPLB_TOOLS_URL,
   DONATE_URL,
 } from "@constants/community-links";
 import {
@@ -13,7 +12,7 @@ import {
 import SponsorStrip from "./SponsorStrip.astro";
 
 const externalCommunityLinks = COMMUNITY_LINKS.filter(
-  (link) => link.href !== ORG_URL,
+  (link) => link.href !== UPLB_TOOLS_URL,
 );
 ---
 
@@ -29,8 +28,8 @@ const externalCommunityLinks = COMMUNITY_LINKS.filter(
     </span>
     <span class="site-footer__sep" aria-hidden="true">/</span>
     <span class="site-footer__group">
-      <a href={ORG_URL} target="_blank" rel="noopener noreferrer">
-        {ORG_LABEL}
+      <a href={UPLB_TOOLS_URL} target="_blank" rel="noopener noreferrer">
+        UPLB Tools
       </a>
       {
         externalCommunityLinks.map((link) => (
@@ -43,11 +42,10 @@ const externalCommunityLinks = COMMUNITY_LINKS.filter(
   </nav>
   <p class="site-footer__note">
     Room TBA is a student-run project under <a
-      href={ORG_URL}
+      href={UPLB_TOOLS_URL}
       target="_blank"
-      rel="noopener noreferrer">{ORG_LABEL}</a
-    >. It isn't an official Bulacan State University website. Fork of the
-    upstream Room TBA map app.
+      rel="noopener noreferrer">UPLB Tools</a
+    >. It isn't an official UPLB website.
   </p>
   <p class="site-footer__note">
     {CAMPUS_DATA_LICENSE_SUMMARY}

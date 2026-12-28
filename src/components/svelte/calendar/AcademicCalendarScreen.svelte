@@ -187,9 +187,9 @@
   <!-- The caveat's headline stays visible (#408); the detail is one tap
        away instead of a quarter of the screen. -->
   <details class="acal-about">
-    <summary>May differ from the official BulSU academic calendar</summary>
+    <summary>May differ from the official UPLB academic calendar</summary>
     <p class="acal-note" role="note">
-      Term windows are community-maintained per term. The dated rows below
+      Term windows are community-maintained per CRS term. The dated rows below
       are read from the Office of the University Registrar's published
       calendar. Verify anything you're relying on with the Registrar.
     </p>
@@ -321,7 +321,7 @@
               >
             </summary>
             <p class="acal-card__meta">
-              <span>Term {card.term.id}</span>
+              <span>CRS {card.term.id}</span>
               {#if card.window}
                 <span>{formatTermDateRange(card.window)}</span>
               {/if}

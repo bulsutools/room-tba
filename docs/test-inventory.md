@@ -6,8 +6,8 @@ Running list of **automated** tests in this repo. Regenerate after adding or mov
 bun run generate:test-inventory
 ```
 
-**Last generated:** 2026-11-22<br>
-**Total spec files:** 381
+**Last generated:** 2026-11-25<br>
+**Total spec files:** 394
 
 See [testing.md](testing.md) for commands, CI gates, and databases. Issue-linked expectations: [issue-test-matrix.md](issue-test-matrix.md).
 
@@ -15,8 +15,8 @@ See [testing.md](testing.md) for commands, CI gates, and databases. Issue-linked
 
 | Command | Config / runner | Files |
 | ------- | ---------------- | ----- |
-| `bun test src` | Bun — unit (`src/lib`, `src/constants`) | 169 |
-| `bun run test:components` | Vitest — stores + Svelte @320px | 104 |
+| `bun run test` | Bun unit + script tests (`src/lib`, `src/constants`, `scripts/`) | 188 |
+| `bun run test:components` | Vitest — stores + Svelte @320px | 106 |
 | `bun run test:integration` | Bun — HTTP + services (E2E DB) | 18 |
 | `bun run e2e` | Playwright blocking — local preview | 59 |
 | `bun run e2e:advisory` | Playwright advisory — non-blocking CI | 20 |
@@ -28,7 +28,7 @@ See [testing.md](testing.md) for commands, CI gates, and databases. Issue-linked
 
 | Workflow | What runs |
 | -------- | --------- |
-| [ci.yml](../.github/workflows/ci.yml) | `bun test src`, `test:components`, lint, prod build |
+| [ci.yml](../.github/workflows/ci.yml) | `bun run test` unit+scripts, `test:components`, lint, prod build |
 | [ci.yml](../.github/workflows/ci.yml) migrations job | `check:migrations` on E2E DB |
 | [e2e.yml](../.github/workflows/e2e.yml) | reset DB → build:e2e → integration → Playwright blocking |
 | [e2e-advisory.yml](../.github/workflows/e2e-advisory.yml) | Playwright advisory |
@@ -39,14 +39,15 @@ See [testing.md](testing.md) for commands, CI gates, and databases. Issue-linked
 
 Playwright **blocking** uses [playwright.config.ts](../playwright.config.ts) (`testDir: e2e`, ignores `advisory/` + `staging/`). Projects: **desktop-chrome**, **mobile-chrome** (skips `@desktop-only`).
 
-## Unit tests (Bun) — 169 files
+## Unit tests (Bun) — 178 files
 
-`bun test src/lib src/constants` (excludes `*.store.test.ts`).
+`bun run test` runs `bun test src/lib src/constants scripts` (excludes `*.store.test.ts` / `*.component.test.ts`).
 
 - `src/constants/building-types.test.ts`
 - `src/constants/community-links.test.ts`
 - `src/constants/cr-facilities.test.ts`
 - `src/constants/data-license.test.ts`
+- `src/constants/emergency-hotlines.test.ts`
 - `src/constants/jeepney-routes.test.ts`
 - `src/constants/org-categories.test.ts`
 - `src/constants/place-categories.test.ts`
@@ -65,6 +66,12 @@ Playwright **blocking** uses [playwright.config.ts](../playwright.config.ts) (`t
 - `src/lib/admin/require-editor.test.ts`
 - `src/lib/admin/roles.test.ts`
 - `src/lib/admin/signed-token.test.ts`
+- `src/lib/amis/fetch-classes.test.ts`
+- `src/lib/amis/import-classes.test.ts`
+- `src/lib/amis/import-errors.test.ts`
+- `src/lib/amis/normalize-class.test.ts`
+- `src/lib/amis/room-scheduled-types.test.ts`
+- `src/lib/amis/sanitize-row.test.ts`
 - `src/lib/announcements.test.ts`
 - `src/lib/api/class-cursor.test.ts`
 - `src/lib/api/feedback.test.ts`
@@ -80,7 +87,6 @@ Playwright **blocking** uses [playwright.config.ts](../playwright.config.ts) (`t
 - `src/lib/auth/contributor-signup.test.ts`
 - `src/lib/auth/email-verification.test.ts`
 - `src/lib/auth/login-steps.test.ts`
-- `src/lib/auth/password-hash.test.ts`
 - `src/lib/auth/secret-box.test.ts`
 - `src/lib/auth/totp.test.ts`
 - `src/lib/avatar.test.ts`
@@ -91,12 +97,10 @@ Playwright **blocking** uses [playwright.config.ts](../playwright.config.ts) (`t
 - `src/lib/campus-audit.test.ts`
 - `src/lib/campus-gate-coordinates-template.test.ts`
 - `src/lib/campus-list-state.test.ts`
+- `src/lib/campus-office-directory.test.ts`
 - `src/lib/campus-route.test.ts`
 - `src/lib/changelog-highlights.test.ts`
 - `src/lib/ci/feature-test-retirement.test.ts`
-- `src/lib/class-import/import-classes.test.ts`
-- `src/lib/class-import/normalize-class.test.ts`
-- `src/lib/class-import/room-scheduled-types.test.ts`
 - `src/lib/class-offering-groups.test.ts`
 - `src/lib/color-contrast.test.ts`
 - `src/lib/contributor-progress.test.ts`
@@ -119,6 +123,7 @@ Playwright **blocking** uses [playwright.config.ts](../playwright.config.ts) (`t
 - `src/lib/google-maps-links.test.ts`
 - `src/lib/h-scroll.test.ts`
 - `src/lib/keyboard-shortcuts.test.ts`
+- `src/lib/kubo-dorms.test.ts`
 - `src/lib/landing-modal-auto-open.test.ts`
 - `src/lib/landmark-images.test.ts`
 - `src/lib/like-escape.test.ts`
@@ -129,6 +134,7 @@ Playwright **blocking** uses [playwright.config.ts](../playwright.config.ts) (`t
 - `src/lib/local/data/pglite-schema.test.ts`
 - `src/lib/local/data/sync-keys.test.ts`
 - `src/lib/local/resync-campus-data.test.ts`
+- `src/lib/makiling-trail.test.ts`
 - `src/lib/map-basemap-palette.test.ts`
 - `src/lib/map-chrome.test.ts`
 - `src/lib/map-fit.test.ts`
@@ -138,6 +144,7 @@ Playwright **blocking** uses [playwright.config.ts](../playwright.config.ts) (`t
 - `src/lib/notifications/notifications.test.ts`
 - `src/lib/notifications/outbox-core.test.ts`
 - `src/lib/notifications/proposal-events.test.ts`
+- `src/lib/osa-organization-directory.test.ts`
 - `src/lib/osm-basemap.test.ts`
 - `src/lib/overpass.test.ts`
 - `src/lib/place-facts.test.ts`
@@ -176,6 +183,7 @@ Playwright **blocking** uses [playwright.config.ts](../playwright.config.ts) (`t
 - `src/lib/schedule-renderer.test.ts`
 - `src/lib/search-suggestions.test.ts`
 - `src/lib/security-headers.test.ts`
+- `src/lib/server/kubo-dorm-directory.test.ts`
 - `src/lib/services/admin-service.test.ts`
 - `src/lib/services/bulk-history.test.ts`
 - `src/lib/services/merge-service.test.ts`
@@ -195,6 +203,7 @@ Playwright **blocking** uses [playwright.config.ts](../playwright.config.ts) (`t
 - `src/lib/today-agenda.test.ts`
 - `src/lib/transit-crowding.test.ts`
 - `src/lib/transit-direction.test.ts`
+- `src/lib/transit-map-pdf.test.ts`
 - `src/lib/transit-reports.test.ts`
 - `src/lib/transit-route-kind.test.ts`
 - `src/lib/transit-route-visibility.test.ts`
@@ -245,7 +254,7 @@ Included in `bun run test:components`.
 - `src/lib/stores/ui-stores.store.test.ts`
 
 
-## Component tests (Vitest) — 79 files
+## Component tests (Vitest) — 81 files
 
 Layout guards at 320px / 768px where noted. Included in `bun run test:components`.
 
@@ -311,6 +320,7 @@ Layout guards at 320px / 768px where noted. Included in `bun run test:components
 - `src/components/svelte/modal/ChangelogModal.component.test.ts`
 - `src/components/svelte/modal/EntityHistoryModal.component.test.ts`
 - `src/components/svelte/modal/FeedbackPanel.component.test.ts`
+- `src/components/svelte/modal/HotlinesModal.component.test.ts`
 - `src/components/svelte/modal/JeepneyRouteModal.component.test.ts`
 - `src/components/svelte/modal/LandingModal.component.test.ts`
 - `src/components/svelte/modal/ManageUsersModal.component.test.ts`
@@ -326,6 +336,7 @@ Layout guards at 320px / 768px where noted. Included in `bun run test:components
 - `src/components/svelte/status-bar/ContributionRewardWatcher.component.test.ts`
 - `src/components/svelte/status-bar/LeaderboardPanel.component.test.ts`
 - `src/components/svelte/today/TodayScreen.component.test.ts`
+- `src/components/svelte/trail/TrailPanel.component.test.ts`
 - `src/lib/focus-trap.component.test.ts`
 - `src/test/map-chrome-layout.component.test.ts`
 
@@ -352,6 +363,22 @@ Layout guards at 320px / 768px where noted. Included in `bun run test:components
 - `integration/services/presence.integration.test.ts`
 - `integration/services/proposals.integration.test.ts`
 - `integration/services/transit.integration.test.ts`
+
+
+## Script tests (Bun): 10 files
+
+`bun run test` covers `scripts/` alongside `src/lib` and `src/constants`.
+
+- `scripts/apply-migrations.test.ts`
+- `scripts/build-walk-graph.test.ts`
+- `scripts/lib/extract-final-exams-pdf.test.ts`
+- `scripts/lib/landmark-images-core.test.ts`
+- `scripts/lib/places-audit-core.test.ts`
+- `scripts/lib/release-timestamps-write.test.ts`
+- `scripts/lib/test-inventory.test.ts`
+- `scripts/lib/transit-fixes-core.test.ts`
+- `scripts/lib/vercel-security-routes.test.ts`
+- `scripts/lib/wiki-link-check.test.ts`
 
 
 ## E2E blocking (Playwright) — 59 files
@@ -457,7 +484,7 @@ Layout guards at 320px / 768px where noted. Included in `bun run test:components
 
 ## E2E staging (Playwright) — 3 files
 
-`bun run e2e:staging` — read-only against `staging.room-tba.bulsu.tools`.
+`bun run e2e:staging` — read-only against `staging.room-tba.uplb.tools`.
 
 - `e2e/staging/data-fidelity.spec.ts`
 - `e2e/staging/live-boot.spec.ts`
@@ -475,4 +502,4 @@ Layout guards at 320px / 768px where noted. Included in `bun run test:components
 
 ## Manual only (not in this list)
 
-Subjective UX, registrar live fetches, prod data spot-checks — [testing.md § Manual only](testing.md#manual-only).
+Subjective UX, AMIS live `--fetch`, prod data spot-checks — [testing.md § Manual only](testing.md#manual-only).

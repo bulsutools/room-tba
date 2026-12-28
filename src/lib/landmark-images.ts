@@ -66,14 +66,7 @@ export type LandmarkImage = {
   source: "contributor" | "street-view" | "commons";
 };
 
-let landmarkImagesManifest = manifest as LandmarkImagesManifest;
-
-/** Test hook: run landmarkImages against a fixture manifest. */
-export function setLandmarkImagesManifestForTests(
-  fixture: LandmarkImagesManifest | null,
-) {
-  landmarkImagesManifest = fixture ?? (manifest as LandmarkImagesManifest);
-}
+const LANDMARK_IMAGES = manifest as LandmarkImagesManifest;
 
 export type LandmarkKind = "building" | "dorm" | "place" | "organization";
 
@@ -106,7 +99,7 @@ export function needsStreetViewLookup(input: LandmarkImagesInput): boolean {
     lat != null &&
     lon != null &&
     panoId === undefined &&
-    !landmarkImagesManifest[`${kind}:${name}`]
+    !LANDMARK_IMAGES[`${kind}:${name}`]
   );
 }
 
@@ -118,7 +111,7 @@ export function needsStreetViewLookup(input: LandmarkImagesInput): boolean {
  */
 export function landmarkImages(input: LandmarkImagesInput): LandmarkImage[] {
   const { kind = "building", name, imageUrl, lat, lon, googleKey } = input;
-  const manifestEntry = landmarkImagesManifest[`${kind}:${name}`];
+  const manifestEntry = LANDMARK_IMAGES[`${kind}:${name}`];
   const lookedUp = manifestEntry ? null : input.lookedUpPano;
   // A looked-up pano slots in as a one-heading manifest entry, so ordering and
   // uploader credit follow the same rules.

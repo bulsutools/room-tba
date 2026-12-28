@@ -174,13 +174,13 @@ describe("parseHolidays", () => {
       false,
     );
   });
-  it("passes holiday labels through unchanged", () => {
+  it("restores the tilde pdftotext drops from Los Baños", () => {
     const text = [
       "OFFICIAL HOLIDAYS*",
-      "      Saturday          17 September    Local Foundation Day",
+      "      Saturday          17 September    Los Banos Day",
     ].join("\n");
     expect(parseHolidays(text).map((holiday) => holiday.label)).toEqual([
-      "Local Foundation Day",
+      "Los Baños Day",
     ]);
   });
 });

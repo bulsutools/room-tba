@@ -19,7 +19,7 @@ describe("getPlannerBlockColor", () => {
 });
 
 describe("parseScheduleTime", () => {
-  it("parses compact times", () => {
+  it("parses AMIS-style compact times", () => {
     expect(parseScheduleTime("MW 07:00AM-08:00AM")).toEqual({
       days: "MW",
       time: "7-8",

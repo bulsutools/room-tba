@@ -10,45 +10,51 @@ import {
 } from "./transit-route-kind";
 
 describe("transitRouteKind", () => {
-  test("no bundled routes ship on this fork, so nothing classifies as campus", () => {
-    // Upstream's campus-jeep ids (forestry, kaliwa-kanan, …) only classify as
-    // "campus" while they exist in JEEPNEY_ROUTES; BulSU ships that list empty.
-    expect(transitRouteKind({ id: "forestry", name: "Forestry" })).toBe("town");
+  test("bundled routes are campus jeeps", () => {
+    expect(transitRouteKind({ id: "forestry", name: "Forestry" })).toBe(
+      "campus",
+    );
   });
 
-  test("buses classify by name while no BulSU route ids are curated", () => {
-    expect(transitRouteKind({ id: "x1", name: "Malolos → Manila (Bus)" })).toBe(
-      "bus",
-    );
+  test("DLTB and provincial buses are buses", () => {
+    expect(
+      transitRouteKind({ id: "lb-to-buendia", name: "Los Baños → Buendia" }),
+    ).toBe("bus");
     expect(
       transitRouteKind({ id: "new-route", name: "X → Y (Commuter Bus)" }),
     ).toBe("bus");
-    expect(transitRouteNoun({ id: "x1", name: "Malolos → Manila (Bus)" })).toBe(
+    expect(transitRouteNoun({ id: "uplb-to-upd", name: "UPLB → UPD" })).toBe(
       "bus route",
     );
-    expect(transitStopNoun({ id: "x1", name: "Malolos → Manila (Bus)" })).toBe(
+    expect(transitStopNoun({ id: "uplb-to-upd", name: "UPLB → UPD" })).toBe(
       "Bus stop",
     );
   });
 
-  test("no route is ticketed or fare-verified while the tables are empty", () => {
-    const route = { id: "buendia-to-x", name: "X → Y (DLTB bus)" };
+  test("the bundled UPLB <-> Buendia DLTB buses are buses with no quoted fare", () => {
+    const route = {
+      id: "buendia-to-uplb",
+      name: "LRT Buendia → UPLB (DLTB bus)",
+    };
     expect(transitRouteKind(route)).toBe("bus");
     expect(routeFareInfo(route).kind).toBe("unverified");
+    expect(routeFareInfo({ ...route, id: "uplb-to-buendia" }).kind).toBe(
+      "ticketed",
+    );
     expect(perBoardingFare(route)).toBeNull();
   });
 
   test("other database routes are town jeeps", () => {
     expect(
       transitRouteKind({
-        id: "town-1",
-        name: "Malolos → San Jose del Monte",
+        id: "lb-to-san-pablo",
+        name: "Los Baños → San Pablo",
       }),
     ).toBe("town");
     expect(
       transitRouteNoun({
-        id: "town-1",
-        name: "Malolos → San Jose del Monte",
+        id: "lb-to-san-pablo",
+        name: "Los Baños → San Pablo",
       }),
     ).toBe("jeepney route");
   });
@@ -84,17 +90,60 @@ describe("isLoopRoute", () => {
 });
 
 describe("routeFareInfo", () => {
-  test("every route is unverified while no fares or ticketing are curated", () => {
-    // TOWN_JEEPNEY_MINIMUM_FARE and VERIFIED_END_TO_END_FARES are empty on
-    // this fork, so town jeeps, upstream campus-jeep ids, and buses all fall
-    // back to the unverified note.
-    for (const route of [
-      { id: "kaliwa-kanan", name: "Kaliwa / Kanan" },
-      { id: "lb-to-calamba", name: "Malolos → Calamba" },
-      { id: "x1", name: "Malolos → Manila (Bus)" },
-    ]) {
-      expect(routeFareInfo(route).kind).toBe("unverified");
-      expect(perBoardingFare(route)).toBeNull();
-    }
+  test("campus jeeps quote the verified flat fare", () => {
+    const info = routeFareInfo({ id: "kaliwa-kanan", name: "Kaliwa / Kanan" });
+    expect(info).toMatchObject({
+      kind: "fixed",
+      fare: { regular: 14, discounted: 12 },
+    });
+    expect(perBoardingFare({ id: "forestry", name: "Forestry" })).toEqual({
+      regular: 14,
+      discounted: 12,
+    });
+  });
+
+  test("Calamba quotes the whole-route fare and the minimum for shorter rides", () => {
+    const info = routeFareInfo({
+      id: "lb-to-calamba",
+      name: "Los Baños → Calamba",
+    });
+    expect(info.kind).toBe("end-to-end");
+    if (info.kind !== "end-to-end") return;
+    expect(info.fare).toEqual({ regular: 30, discounted: 25 });
+    expect(info.note).toContain("all the way to Calamba");
+    expect(info.note).toContain("₱14 minimum");
+    expect(info.note).toContain("October 7, 2026");
+    expect(
+      perBoardingFare({ id: "lb-to-calamba", name: "Los Baños → Calamba" }),
+    ).toBeNull();
+  });
+
+  test("the SNODLOB e-jeep has the verified campus fare", () => {
+    const route = { id: "snodlob", name: "UPLB Loop (SNODLOB e-jeep)" };
+    expect(routeFareInfo(route)).toMatchObject({
+      kind: "fixed",
+      fare: { regular: 14, discounted: 12 },
+    });
+    expect(perBoardingFare(route)).toEqual({ regular: 14, discounted: 12 });
+  });
+
+  test("other town jeeps give only the minimum", () => {
+    const info = routeFareInfo({
+      id: "lb-to-san-pablo",
+      name: "Los Baños → San Pablo",
+    });
+    expect(info).toMatchObject({
+      kind: "distance",
+      minimum: { regular: 14, discounted: 12 },
+    });
+  });
+
+  test("DLTB links to tickets; unverified buses quote nothing", () => {
+    expect(
+      routeFareInfo({ id: "uplb-to-upd", name: "UPLB → UP Diliman" }).kind,
+    ).toBe("ticketed");
+    expect(
+      routeFareInfo({ id: "lb-to-buendia", name: "Los Baños → Buendia" }).kind,
+    ).toBe("unverified");
   });
 });

@@ -10,6 +10,7 @@
   } from "@lib/store.svelte";
   import ModalHeader from "./ModalHeader.svelte";
   import { openCampusBrowse } from "@lib/browse-campus";
+  import { UPLB_OSA_ORGANIZATIONS_URL } from "@constants/community-links";
 
   function browseOrganizations() {
     openCampusBrowse(queryStore, sidePanelStore, "organizations");
@@ -27,7 +28,7 @@
   <div class="orgs-modal__scroll map-chrome-scroll">
   <header class="orgs-modal__header">
     <p class="orgs-modal__lead">
-      Room TBA lists BulSU student organizations and maps their tambayans when
+      Room TBA lists UPLB student organizations and maps their tambayans when
       a location is known. Every OSA-imported listing links back to its
       official profile.
     </p>
@@ -64,6 +65,14 @@
     <button type="button" class="orgs-modal__btn orgs-modal__btn--primary" onclick={browseOrganizations}>
       Browse organizations
     </button>
+    <a
+      class="orgs-modal__btn"
+      href={UPLB_OSA_ORGANIZATIONS_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      Official OSA directory
+    </a>
     {#if !adminAuthStore.isLoggedIn}
       <button type="button" class="orgs-modal__btn" onclick={signUp}>
         Sign up to contribute

@@ -59,7 +59,7 @@ describe("buildDraftPinPreview", () => {
     expect(
       draftPinMapProps({
         kind: "place",
-        label: "Rizal Monument",
+        label: "Oblation",
         placeCategory: "tourist-spot",
       }).tone,
     ).toBe("landmark");

@@ -6,7 +6,7 @@
  * (#773): create it, replay the whole migration chain into it, seed, and let
  * `--drop` tear it down. Unset keeps the shared-`public` behavior.
  */
-import { hashPassword } from "../src/lib/auth/password-hash";
+import bcrypt from "bcrypt";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type pg from "pg";
@@ -98,7 +98,6 @@ const E2E_MIGRATION_FILES = [
   "0063_admin_audit_log.sql",
   "0064_staff_security_and_invites.sql",
   "0065_notification_prefs_and_access_requests.sql",
-  "0066_transit_route_metadata.sql",
 ] as const;
 
 /**
@@ -227,7 +226,7 @@ async function main() {
 
   const password =
     process.env.E2E_ADMIN_PASSWORD?.trim() || DEFAULT_E2E_PASSWORD;
-  const passwordHash = await hashPassword(password);
+  const passwordHash = await bcrypt.hash(password, 12);
 
   const client = await connectE2eClient(databaseUrl);
 

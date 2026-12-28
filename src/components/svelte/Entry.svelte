@@ -31,11 +31,6 @@
   import { PLANNER_PROGRAM_KEY } from "@lib/planner/program-courses";
   import { decodeSharePlan } from "@lib/planner/share-codec";
   import { resolveSharedPlan } from "@lib/planner/import-shared";
-  import { decodeScheduleFragment } from "@lib/alab-schedule/fragment";
-  import {
-    plannedSectionsFromPayload,
-    resolvePayloadTermId,
-  } from "@lib/alab-schedule/payload";
   import Modal from "@ui/modal/Modal.svelte";
   import MainControls from "@ui/controls/MainControls.svelte";
   import Map from "@ui/Map.svelte";
@@ -43,6 +38,7 @@
   import MeasureRoutePanel from "@ui/MeasureRoutePanel.svelte";
   import CameraDebugHud from "@ui/CameraDebugHud.svelte";
   import MapContextMenu from "@ui/map-chrome/MapContextMenu.svelte";
+  import MakilingTrailLayer from "@ui/map/MakilingTrailLayer.svelte";
   import TravelTimeLegend from "@ui/TravelTimeLegend.svelte";
   import Toast from "@ui/Toast.svelte";
   import ContributionRewardWatcher from "@ui/status-bar/ContributionRewardWatcher.svelte";
@@ -347,35 +343,6 @@
         });
       }
     }
-
-    // #schedule= fragment (ALAB bridge personal view, #16): decode client-side
-    // only — the payload is never POSTed or published. It becomes an ordinary
-    // planner plan, same as a ?plan= share.
-    const scheduleFragment = decodeScheduleFragment(window.location.hash);
-    if (scheduleFragment) {
-      window.history.replaceState({}, "", window.location.pathname);
-      void termStore.init().then(() => {
-        const termId = resolvePayloadTermId(
-          scheduleFragment.payload,
-          termStore.terms,
-        );
-        if (termId === null) {
-          toastStore.show(
-            "That schedule link's term is not on Room TBA yet.",
-            "error",
-          );
-          return;
-        }
-        const sections = plannedSectionsFromPayload(scheduleFragment.payload);
-        plannerStore.importShared(termId, sections);
-        termStore.setTerm(termId);
-        sidebarStore.changeOpened("planner");
-        toastStore.show(
-          `Imported ${sections.length} class${sections.length === 1 ? "" : "es"} from the ALAB schedule link.`,
-          "success",
-        );
-      });
-    }
   });
 
   let landingModalAutoOpenConsumed = $state(false);
@@ -565,6 +532,7 @@
         </div>
       {/if}
       <MapContextMenu />
+      <MakilingTrailLayer />
       <div class="inner-layer">
         <MainControls />
         <div class="bottom-band">

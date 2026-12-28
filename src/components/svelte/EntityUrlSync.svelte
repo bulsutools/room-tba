@@ -18,7 +18,7 @@
     setDocumentTitle,
     updateTermAwareDocumentMeta,
   } from "@lib/term-document-meta";
-  import { DEFAULT_TITLE, PLACE_LABEL } from "@lib/site";
+  import { DEFAULT_TITLE } from "@lib/site";
   import { transitRouteNoun } from "@lib/transit-route-kind";
   import {
     appBootstrapStore,
@@ -163,12 +163,12 @@
       setDocumentTitle(
         stop
           ? `${stop.name} | ${route.name} | Room TBA`
-          : `${route.name} ${transitRouteNoun(route)} | BulSU Transit | Room TBA`,
+          : `${route.name} ${transitRouteNoun(route)} | UPLB Transit | Room TBA`,
       );
       return;
     }
     if (queryStore.category === "browse" && queryStore.queryValue === "jeepney") {
-      setDocumentTitle("Jeepney and bus routes | BulSU Transit | Room TBA");
+      setDocumentTitle("Jeepney and bus routes | UPLB Transit | Room TBA");
       return;
     }
 
@@ -185,10 +185,10 @@
     if (queryStore.category === "room" && currentRoom.value) {
       const room = currentRoom.value;
       updateTermAwareDocumentMeta({
-        baseTitle: `${room.code} | Room at ${PLACE_LABEL}`,
+        baseTitle: `${room.code} | Room at UPLB`,
         baseDescription: room.building?.name
-          ? `Find ${room.code} at ${PLACE_LABEL} in ${room.building.name} with directions and listed classes.`
-          : `Find ${room.code} at ${PLACE_LABEL} with directions and listed classes.`,
+          ? `Find ${room.code} at UPLB in ${room.building.name} with directions and listed classes.`
+          : `Find ${room.code} at UPLB with directions and listed classes.`,
         canonicalPath: getRoomCanonicalPath(room),
         termLabel,
         termId,
@@ -200,8 +200,8 @@
     if (queryStore.category === "building") {
       const buildingName = queryStore.queryValue;
       updateTermAwareDocumentMeta({
-        baseTitle: `${buildingName} | Building at ${PLACE_LABEL}`,
-        baseDescription: `Find rooms in ${buildingName} at ${PLACE_LABEL} with map context and class schedules by room.`,
+        baseTitle: `${buildingName} | Building at UPLB`,
+        baseDescription: `Find rooms in ${buildingName} at UPLB with map context and class schedules by room.`,
         canonicalPath: getBuildingCanonicalPath(buildingName),
         termLabel,
         termId,
@@ -217,9 +217,9 @@
       if (!organization) return;
       const category = orgCategoryLabel(organization.category) ?? "Organization";
       updateTermAwareDocumentMeta({
-        baseTitle: `${organization.name} | ${category} at ${PLACE_LABEL}`,
+        baseTitle: `${organization.name} | ${category} at UPLB`,
         baseDescription: organization.description ??
-          `Find ${organization.name}, a ${category.toLowerCase()} at ${PLACE_LABEL}, on the campus map.`,
+          `Find ${organization.name}, a ${category.toLowerCase()} at UPLB, on the campus map.`,
         canonicalPath: getOrganizationCanonicalPath(organization),
         termLabel,
         termId,
@@ -235,9 +235,9 @@
       if (!place) return;
       const category = placeCategoryLabel(place.category) ?? "Campus place";
       updateTermAwareDocumentMeta({
-        baseTitle: `${place.name} | ${category} at ${PLACE_LABEL}`,
+        baseTitle: `${place.name} | ${category} at UPLB`,
         baseDescription: place.description ??
-          `Find ${place.name}, a ${category.toLowerCase()} at ${PLACE_LABEL}, on the campus map.`,
+          `Find ${place.name}, a ${category.toLowerCase()} at UPLB, on the campus map.`,
         canonicalPath: getPlaceCanonicalPath(place),
         termLabel,
         termId,

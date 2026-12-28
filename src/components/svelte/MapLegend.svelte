@@ -9,6 +9,7 @@
     floatingControlPanelStore,
     mapViewStore,
     queryStore,
+    trailStore,
   } from "@lib/store.svelte";
   import {
     openEphemeralOverlay,
@@ -49,7 +50,7 @@
     {
       key: "dorm",
       label: "Dorm",
-      description: "Campus-managed or private dorm.",
+      description: "UP-managed or private dorm.",
     },
     {
       key: "landmark",
@@ -217,6 +218,27 @@
           </div>
         </section>
 
+        {#if trailStore.enabled}
+          <section class="legend-section" aria-labelledby="legend-trails">
+            <h3 id="legend-trails" class="legend-section-title">Trails</h3>
+            <div class="legend-list">
+              <div class="legend-item">
+                <span class="legend-swatch trail-line" aria-hidden="true"></span>
+                <span class="legend-copy">
+                  <span class="legend-label">Makiling trails</span>
+                  <span class="legend-description">UPLB and Sipit hiking trails to Peak 2.</span>
+                </span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-swatch trail-stop" aria-hidden="true"></span>
+                <span class="legend-copy">
+                  <span class="legend-label">Trail station</span>
+                  <span class="legend-description">Tap for distance, elevation and tips.</span>
+                </span>
+              </div>
+            </div>
+          </section>
+        {/if}
       </div>
     </div>
   {/if}
@@ -496,6 +518,22 @@
 
   .legend-swatch.schedule-stop {
     background-color: #2563eb;
+  }
+
+  .legend-swatch.trail-line {
+    height: 0.25rem;
+    border-radius: 0.125rem;
+    background: repeating-linear-gradient(
+      90deg,
+      #15803d 0 0.375rem,
+      transparent 0.375rem 0.5625rem
+    );
+  }
+
+  .legend-swatch.trail-stop {
+    border-radius: 50%;
+    background-color: #15803d;
+    box-shadow: inset 0 0 0 2px #fff;
   }
 
   .legend-swatch.event-active {

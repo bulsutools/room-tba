@@ -6,7 +6,7 @@ const panels = [
     step: "01",
     title: "Course\nPlanner",
     copy: "Build a possible schedule before you register.",
-    detail: "room-tba.bulsu.tools/planner",
+    detail: "room-tba.uplb.tools/planner",
     image: null,
   },
   {
@@ -29,7 +29,7 @@ const panels = [
     step: "04",
     title: "Spot clashes\nbefore they do.",
     copy: "The week view places each section by day and time. The conflict badge flags overlaps. Plans save on this device, and Share creates a link.",
-    detail: "Course offerings can still change up to change of enrollment.",
+    detail: "Course offerings can still change up to change of matriculation.",
     image: "/pubmat/planner-start.png",
     imageAlt: "Room TBA Class Planner weekly timetable",
   },
@@ -68,7 +68,7 @@ const panels = [
 
         <footer class="panel__footer">
           <span>{panel.detail}</span>
-          <span>BulSU</span>
+          <span>UPLB</span>
         </footer>
       </section>
     ))}
@@ -116,11 +116,9 @@ const panels = [
 
   .panel--cover {
     color: #fffaf7;
-    background: linear-gradient(
-      145deg,
-      rgba(86, 18, 13, 0.9),
-      rgba(44, 11, 10, 0.92)
-    );
+    background:
+      linear-gradient(145deg, rgba(86, 18, 13, 0.9), rgba(44, 11, 10, 0.92)),
+      url("/uplb-bg-og.jpg") center / cover;
   }
 
   .panel--cover::before {

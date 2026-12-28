@@ -20,9 +20,6 @@ pnpm-debug.log*
 .env.*
 !.env.example
 
-# Neon CLI local project metadata
-.neon
-
 # local database snapshots
 backups/
 
@@ -47,7 +44,7 @@ classes.json
 .vercel/
 server/**/*
 
-data/imported-classes.json
+data/AMIS subjects.json
 data/amis-*.json
 data/final-exams-*.json
 data/transit-geometry-cache/
@@ -60,5 +57,3 @@ graphify-out/
 public/_astro/maplibre-gl-worker.mjs
 public/_astro/maplibre-gl-shared.mjs
 data/transit-basemap-cache/
-
-.wrangler/

@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, test } from "vitest";
-import { campusTransit } from "../../campus.config";
 import { MapOverlayRegistry, type MapOverlay } from "./map-overlays.svelte";
 import { APP_MAP_OVERLAYS, mapIsBare } from "../map-overlay-sources.svelte";
 import {
@@ -119,19 +118,6 @@ describe("MapOverlayRegistry", () => {
   });
 });
 
-// BulSU ships no bundled transit routes; overlay tests inject a fixture.
-const FIXTURE_ROUTE: import("@constants/jeepney-routes").JeepneyRoute = {
-  id: "campus-loop",
-  name: "Campus Loop (test jeep)",
-  description: "Test fixture.",
-  color: "#000000",
-  fare: { regular: 15, discounted: 12 },
-  stops: [
-    { name: "A", description: "", lat: 14.1, lon: 121.2 },
-    { name: "B", description: "", lat: 14.2, lon: 121.3 },
-  ],
-};
-
 describe("app overlays: clear rules and ownership", () => {
   const byId = (id: string) => {
     const overlay = APP_MAP_OVERLAYS.find((o) => o.id === id);
@@ -140,7 +126,6 @@ describe("app overlays: clear rules and ownership", () => {
   };
 
   beforeEach(() => {
-    transitStore.routes = [FIXTURE_ROUTE];
     jeepneyStore.disableLayer();
     scheduleRouteStore.clearRoute();
     locationStore.clearRouteWaypoints();
@@ -154,24 +139,21 @@ describe("app overlays: clear rules and ownership", () => {
     sidebarStore.changeOpened("map");
   });
 
-  test.skipIf(!campusTransit.enabled)(
-    "a route kept from Layers is stranded once Layers closes; X clears it",
-    () => {
-      const route = transitStore.routes[0];
-      if (!route) throw new Error("no bundled route");
-      // Picked in the Layers route list, which closes Layers.
-      jeepneyStore.selectRoute(route.id);
-      expect(jeepneyStore.routePinned).toBe(true);
-      expect(mapToolsStore.open).toBe(false);
-      const overlay = byId("transit-route");
-      expect(overlay.isActive()).toBe(true);
-      expect(overlay.label()).toBe(route.name);
-      expect(overlay.ownerOpen()).toBe(false);
-      overlay.clear();
-      expect(jeepneyStore.selectedRouteId).toBeNull();
-      expect(overlay.isActive()).toBe(false);
-    },
-  );
+  test("a route kept from Layers is stranded once Layers closes; X clears it", () => {
+    const route = transitStore.routes[0];
+    if (!route) throw new Error("no bundled route");
+    // Picked in the Layers route list, which closes Layers.
+    jeepneyStore.selectRoute(route.id);
+    expect(jeepneyStore.routePinned).toBe(true);
+    expect(mapToolsStore.open).toBe(false);
+    const overlay = byId("transit-route");
+    expect(overlay.isActive()).toBe(true);
+    expect(overlay.label()).toBe(route.name);
+    expect(overlay.ownerOpen()).toBe(false);
+    overlay.clear();
+    expect(jeepneyStore.selectedRouteId).toBeNull();
+    expect(overlay.isActive()).toBe(false);
+  });
 
   test("the route panel owns its route", () => {
     const route = transitStore.routes[0];

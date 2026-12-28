@@ -27,8 +27,8 @@ Refreshing a stale `.env`: see [AGENTS.md § Cursor Cloud](../AGENTS.md#cursor-c
 | Command | Purpose |
 | ------------------------- | --------------------------------------- |
 | `bun dev` | Dev server |
-| `bun test src` | Unit tests (no DB required) |
-| `bun run lint` | Biome format check + ESLint |
+| `bun run test` | Unit tests (no DB required) |
+| `bun run lint` | Biome format + lint check |
 | `bun run format` | Biome format write |
 | `bun run build` | Production build (needs `DATABASE_URL`) |
 | `bunx drizzle-kit studio` | Browse Postgres |
@@ -57,11 +57,11 @@ Do **not** edit `drizzle-migrations/` (archived SQLite history).
 
 ## Tests
 
-Unit tests live under `src/**/*.test.ts`. Run all: `bun test src`. Add tests when changing non-trivial lib or API behavior.
+Unit tests live under `src/**/*.test.ts` and `scripts/**/*.test.ts`. Run all: `bun run test`. Add tests when changing non-trivial lib or API behavior.
 
 ## Getting help
 
-- [GitHub issues](https://github.com/bulsutools/room-tba/issues) or [Messenger (contribute)](https://room-tba.bulsu.tools/messenger/contribute)
-- Open a [coding task issue](https://github.com/bulsutools/room-tba/issues/new?template=coding_task.yml) or draft PR early for feedback
+- [Discord](https://discord.gg/SrVDgfcrVt) or [Messenger (contribute)](https://room-tba.uplb.tools/messenger/contribute)
+- Open a [coding task issue](https://github.com/uplbtools/room-tba/issues/new?template=coding_task.yml) or draft PR early for feedback
 
-**Messenger redirects:** `room-tba.bulsu.tools/messenger/contribute`, `/messenger/maintain`, and `/maintain` redirect on the app domain (see `redirects` in `astro.config.mjs`) to the `MESSENGER_*_TARGET` URLs in [`src/constants/community-links.ts`](../src/constants/community-links.ts). The legacy Cloudflare Worker lives in [`website/workers/messenger-redirect`](https://github.com/bulsutools/website).
+**Messenger redirects:** `room-tba.uplb.tools/messenger/contribute`, `/messenger/maintain`, and `/maintain` redirect on the app domain (see `redirects` in `astro.config.mjs`) to the `MESSENGER_*_TARGET` URLs in [`src/constants/community-links.ts`](../src/constants/community-links.ts). The legacy Cloudflare Worker lives in [`website/workers/messenger-redirect`](https://github.com/uplbtools/website/tree/main/workers/messenger-redirect).

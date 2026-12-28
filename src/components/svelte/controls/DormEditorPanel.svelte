@@ -219,7 +219,7 @@
   </div>
 
   <EntityEditorCheckboxField
-    label="Campus-managed dorm"
+    label="UP-managed dorm"
     inputId="dorm-up-managed-editor"
     {canPublish}
     bind:checked={isUpManagedDraft}

@@ -2,12 +2,12 @@
   import {
     classesScheduleFreshnessMessage,
     isClassesScheduleStale,
-  } from "@lib/class-import/term-schedule-freshness";
+  } from "@lib/amis/term-schedule-freshness";
   import { changeOfMatriculationPeriod } from "@lib/term-calendar";
 
   type Props = {
     importedAt?: string | null;
-    /** Term whose change of enrollment dates the note names. */
+    /** Term whose change of matriculation dates the note names. */
     termId?: number | null;
   };
 

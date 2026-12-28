@@ -34,7 +34,7 @@ import {
   classNaturalKey,
   matchRoomId,
   summarizeImportChanges,
-} from "@lib/class-import/import-classes";
+} from "@lib/amis/import-classes";
 import {
   formatRowIssues,
   normalizeGenericClasses,

@@ -10,7 +10,7 @@
   import LoginStepPanel from "@ui/LoginStepPanel.svelte";
   import "./editor/entity-editor.css";
 
-  import { isGoogleOAuthConfigured } from "@lib/auth/google-oauth-client";
+  import { isSupabaseConfigured } from "@lib/supabase/env";
   import {
     getTurnstileSiteKey,
     isTurnstileWidgetConfigured,
@@ -26,7 +26,7 @@
   } from "@lib/auth/contributor-signup";
 
   const loginErrorId = "admin-login-error";
-  const googleEnabled = isGoogleOAuthConfigured();
+  const googleEnabled = isSupabaseConfigured();
   const turnstileEnabled = isTurnstileWidgetConfigured();
   const turnstileSiteKey = turnstileEnabled ? getTurnstileSiteKey() : "";
 

@@ -22,7 +22,7 @@
   import {
     COURSE_CHANGE_DISCLAIMER,
     ROOM_SCHEDULE_SCOPE_NOTE,
-  } from "@lib/class-import/room-scheduled-types";
+  } from "@lib/amis/room-scheduled-types";
   import { changeOfMatriculationLabel } from "@lib/term-calendar";
   import { fetchFinalExams, FINALS_SCOPE_NOTE } from "@lib/final-exams";
   import { isUnscheduled } from "@lib/planner/conflicts";
@@ -42,7 +42,6 @@
   import GoogleCalendarIcon from "@ui/icons/GoogleCalendarIcon.svelte";
   import PlannerCourseSearch from "./PlannerCourseSearch.svelte";
   import PlannerGrid from "./PlannerGrid.svelte";
-  import TimetableAssistant from "./TimetableAssistant.svelte";
   import type { ClassMapValue, FinalExamRow } from "@lib/types";
   import { tick } from "svelte";
   import { MediaQuery } from "svelte/reactivity";
@@ -633,10 +632,9 @@
           </ul>
         {/if}
         <p class="planner-side__hint" role="note">
-          The registrar doesn't list instructors here. Jot each section's professor
+          AMIS doesn't list instructors here. Jot each section's professor
           below. Notes stay private and sync to your account when you're signed in.
         </p>
-        <TimetableAssistant rows={courseRows} onopenroom={openRoom} />
         <ul class="planner-offerings">
           {#each courseGroups as group (group.courseCode)}
             <li class="planner-offering planner-offering--group">

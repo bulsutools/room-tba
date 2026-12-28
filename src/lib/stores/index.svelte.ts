@@ -24,7 +24,7 @@ import type {
   ImportedScheduleRow,
   ScheduleMatchResult,
 } from "../schedule-import/types.js";
-import { ROOM_SCHEDULE_SCOPE_NOTE } from "../class-import/room-scheduled-types.js";
+import { ROOM_SCHEDULE_SCOPE_NOTE } from "../amis/room-scheduled-types.js";
 import { dismissEphemeralOverlays } from "../overlay-stack.js";
 import {
   deactivateMapModesExcept,
@@ -173,6 +173,7 @@ import {
   MapViewStore,
   MapToolsStore,
   TerrainStore,
+  TrailStore,
   TravelTimeStore,
   MeasureRouteStore,
   Building3DStore,
@@ -196,7 +197,6 @@ import {
   PlannerBuildingsStore,
 } from "./data-stores.svelte";
 import { PlannerStore } from "./planner-store.svelte";
-import { RoomFinderStore } from "./room-finder-store.svelte";
 import { TransitStore } from "./transit-store.svelte";
 import { AnnouncementsStore } from "./announcements-store.svelte";
 import {
@@ -281,11 +281,11 @@ class LocationStore {
 
         if (!this.isWithinBounds(longitude, latitude)) {
           toastStore.show(
-            "You appear to be outside the BulSU Campus. Location features are limited to the campus area.",
+            "You appear to be outside the UPLB Campus. Location features are limited to the campus area.",
             "error",
           );
           this.stopTracking();
-          this.failure = "You appear to be outside the BulSU campus.";
+          this.failure = "You appear to be outside the UPLB campus.";
           return;
         }
 
@@ -893,18 +893,56 @@ class AdminAuthStore {
     }
   };
 
-  /** Start Google OAuth (#456); redirects to /api/auth/google/start. */
+  /** Start Google OAuth (#456); resolves to an error message or redirects away. */
   loginWithGoogle = async (): Promise<string | null> => {
-    window.location.href = "/api/auth/google/start";
-    return null;
+    try {
+      const [{ isSupabaseConfigured }, { createBrowserSupabaseClient }] =
+        await Promise.all([
+          import("@lib/supabase/env"),
+          import("@lib/supabase/client"),
+        ]);
+      if (!isSupabaseConfigured()) {
+        return "Google sign-in isn't configured on this server.";
+      }
+      const supabase = createBrowserSupabaseClient();
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${window.location.origin}/api/auth/callback`,
+        },
+      });
+      if (error) return error.message;
+      return null;
+    } catch {
+      return "Google sign-in failed to start. Try again.";
+    }
   };
 
   /** Start Google OAuth to link an identity onto the *already logged-in*
    * account (Account settings → Connect Google), distinct from
    * `loginWithGoogle` which creates/logs into a new account. */
   linkGoogle = async (): Promise<string | null> => {
-    window.location.href = "/api/auth/google/link-start";
-    return null;
+    try {
+      const [{ isSupabaseConfigured }, { createBrowserSupabaseClient }] =
+        await Promise.all([
+          import("@lib/supabase/env"),
+          import("@lib/supabase/client"),
+        ]);
+      if (!isSupabaseConfigured()) {
+        return "Google sign-in isn't configured on this server.";
+      }
+      const supabase = createBrowserSupabaseClient();
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${window.location.origin}/api/auth/link-callback`,
+        },
+      });
+      if (error) return error.message;
+      return null;
+    } catch {
+      return "Google sign-in failed to start. Try again.";
+    }
   };
 
   logout = async () => {
@@ -1306,7 +1344,6 @@ export const roomClassesStore = new RoomClassesStore();
 export const classVenuesStore = new ClassVenuesStore();
 export const plannerBuildingsStore = new PlannerBuildingsStore();
 export const plannerStore = new PlannerStore(() => termStore.activeTermId);
-export const roomFinderStore = new RoomFinderStore();
 export const scheduleRouteStore = new ScheduleRouteStore();
 export const offlineStore = new OfflineStore();
 export const modalStore = new ModalStore();
@@ -1322,6 +1359,7 @@ export const mapProposalStore = new MapProposalStore();
 export const additionProposalStore = new AdditionProposalStore();
 export const eventPlacementStore = new EventPlacementStore();
 export const terrainStore = new TerrainStore();
+export const trailStore = new TrailStore();
 export const travelTimeStore = new TravelTimeStore();
 export const measureRouteStore = new MeasureRouteStore();
 export const jeepneyStore = new JeepneyStore();
@@ -1341,7 +1379,7 @@ export const proposalsStore = new ProposalsStore();
 export const sidebarStore = new SidebarStore();
 export const sidePanelStore = new SidePanelStore();
 
-// Map modes (edit, transit routes, terrain) are mutually exclusive.
+// Map modes (edit, jeepney routes, Makiling terrain) are mutually exclusive.
 registerMapMode("edit", {
   disable: () => {
     mapEditStore.close();

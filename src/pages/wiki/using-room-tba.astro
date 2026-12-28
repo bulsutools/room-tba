@@ -6,7 +6,7 @@ import WikiProvenance from "../../components/wiki/WikiProvenance.astro";
 
 const title = "Finding a room, a class, or a way across campus | Room TBA Wiki";
 const description =
-  "Learn how to look up a BulSU room or class, plan your week, save the map for offline use and report wrong data. It also says where the official sources for enrollment, grades and the academic calendar live.";
+  "Learn how to look up a UPLB room or class, plan your week, save the map for offline use and report wrong data. It also says where the official sources for enrollment, grades and the academic calendar live.";
 ---
 
 <WikiLayout
@@ -41,7 +41,9 @@ const description =
           or the <a href="/room/">room directory</a>.
         </li>
       </ol>
-
+      <p>
+        If you’re not sure what a code means, see the <a href="/wiki/glossary">glossary</a>.
+      </p>
     </section>
 
     <section aria-labelledby="find-class">
@@ -56,10 +58,13 @@ const description =
         </li>
         <li>
           Open the section. If its room shows TBA, the room hasn’t been
-          assigned by the registrar yet. Check again closer to the start of
-          the term.
+          assigned in AMIS yet. Check again closer to the start of the term.
         </li>
       </ol>
+      <p>
+        Section letters such as B or ST encode the day and start time. See
+        <a href="/wiki/section-times">what times section names correspond to</a>.
+      </p>
     </section>
 
     <section aria-labelledby="plan-week">
@@ -90,8 +95,9 @@ const description =
         <li>On Wi-Fi, open the menu and choose <strong>Offline maps</strong>.</li>
         <li>Tap <strong>Download campus map</strong>, then <strong>Download campus directory</strong>.</li>
         <li>
-          The <a href="/faq">FAQ</a> page is saved on your device the first
-          time you install the app.
+          The <a href="/wiki/emergency-hotlines">emergency hotlines</a> and
+          <a href="/faq">FAQ</a> pages are saved on your device the first time
+          you install the app.
         </li>
       </ol>
     </section>
@@ -99,7 +105,9 @@ const description =
     <section aria-labelledby="get-around">
       <h2 id="get-around">Get around campus</h2>
       <p>
-        Open a building and choose directions for walking routes.
+        Open a building and choose directions for walking routes. For jeepneys
+        and buses, read the
+        <a href="/wiki/jeepney-guide">jeepney guide</a>.
       </p>
     </section>
 
@@ -124,11 +132,11 @@ const description =
     <section aria-labelledby="official-sources">
       <h2 id="official-sources">What Room TBA doesn’t do</h2>
       <p>
-        Room TBA is a student-run tool, not an official BulSU site. It can’t
+        Room TBA is a student-run tool, not an official UPLB site. It can’t
         enroll you, show your grades, or confirm a graduation requirement. For
         those, and for the official academic calendar, use the
-        <a href="https://www.bulsu.edu.ph" target="_blank" rel="noopener noreferrer">Bulacan State University</a>
-        registrar's office. If Room TBA and an official notice disagree, the official
+        <a href="https://our.uplb.edu.ph" target="_blank" rel="noopener noreferrer">Office of the University Registrar</a>
+        and AMIS. If Room TBA and an official notice disagree, the official
         notice wins.
       </p>
     </section>

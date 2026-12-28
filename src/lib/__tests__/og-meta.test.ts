@@ -16,21 +16,21 @@ describe("OG meta helpers", () => {
     const path = ogCardPath({
       title: "Physical Sciences Building",
       subtitle: "34 rooms, 120 classes",
-      kicker: "Building at BulSU",
+      kicker: "Building at UPLB",
     });
     const params = new URL(path, "https://example.test").searchParams;
     expect(path.startsWith("/og.png?")).toBe(true);
     expect(params.get("t")).toBe("Physical Sciences Building");
     expect(params.get("s")).toBe("34 rooms, 120 classes");
-    expect(params.get("k")).toBe("Building at BulSU");
+    expect(params.get("k")).toBe("Building at UPLB");
   });
 
   it("ogCardPath omits empty subtitle and kicker", () => {
     const params = new URL(
-      ogCardPath({ title: "SciHall" }),
+      ogCardPath({ title: "PhySci" }),
       "https://example.test",
     ).searchParams;
-    expect(params.get("t")).toBe("SciHall");
+    expect(params.get("t")).toBe("PhySci");
     expect(params.has("s")).toBe(false);
     expect(params.has("k")).toBe(false);
   });

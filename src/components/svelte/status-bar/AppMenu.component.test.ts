@@ -1,5 +1,4 @@
 import { fireEvent, render, screen, within } from "@testing-library/svelte";
-import { campusTransit } from "../../../campus.config";
 import { tick } from "svelte";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import AppMenu from "./AppMenu.svelte";
@@ -128,13 +127,13 @@ describe("You help and feedback", () => {
     expect(modalStore.type).toBe("feedback");
   });
 
-  test("opens announcements", async () => {
+  test("opens emergency hotlines", async () => {
     render(AppMenu, { props: { onSignOut: () => {} } });
     await openYou();
     await fireEvent.click(
-      screen.getByRole("button", { name: /announcements/i }),
+      screen.getByRole("button", { name: /emergency hotlines/i }),
     );
-    expect(modalStore.type).toBe("announcements");
+    expect(modalStore.type).toBe("hotlines");
   });
 });
 
@@ -235,17 +234,12 @@ describe("You screens", () => {
     );
   });
 
-  test("links the printable transit map only when transit is enabled", async () => {
+  test("links the printable transit map", async () => {
     render(AppMenu, { props: { onSignOut: () => {} } });
     await openYou();
-    const link = screen.queryByRole("link", {
-      name: /printable transit map/i,
-    });
-    if (campusTransit.enabled) {
-      expect(link).toHaveAttribute("href", "/api/transit-map");
-    } else {
-      expect(link).toBeNull();
-    }
+    expect(
+      screen.getByRole("link", { name: /printable transit map/i }),
+    ).toHaveAttribute("href", "/api/transit-map");
   });
 });
 

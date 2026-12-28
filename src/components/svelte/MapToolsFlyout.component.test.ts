@@ -79,6 +79,9 @@ describe("MapToolsFlyout", () => {
       .getByRole("switch", { name: "Landmarks and establishments" })
       .click();
     expect(mapViewStore.showPlaces).toBe(false);
+    expect(
+      within(sheet).getByRole("switch", { name: "Makiling Trail" }),
+    ).toBeInTheDocument();
   });
 
   test("My classes is off and disabled with a reason when there are no classes", async () => {

@@ -1,10 +1,9 @@
 // @ts-check
 import { defineConfig, envField } from "astro/config";
-import { fileURLToPath } from "node:url";
 import svelte from "@astrojs/svelte";
 import AstroPWA from "@vite-pwa/astro";
 import node from "@astrojs/node";
-import cloudflare from "@astrojs/cloudflare";
+import vercel from "@astrojs/vercel";
 import {
   MESSENGER_CONTRIBUTE_TARGET,
   MESSENGER_MAINTAIN_TARGET,
@@ -59,14 +58,24 @@ export default defineConfig({
           "changelog/index.html",
           "sponsors/index.html",
           "donate/index.html",
-          "wiki/index.html",
-          "wiki/using-room-tba/index.html",
+          "wiki/emergency-hotlines/index.html",
+          "wiki/campus-curfew/index.html",
         ],
         // #716: desktop-only.css is never fetched by mobile viewports at
         // runtime — don't undo that by precaching it into every install
         // (including mobile) regardless of device. Cache it on-demand
         // instead, via the runtimeCaching rule below.
-        globIgnores: ["**/desktop-only*"],
+        globIgnores: [
+          "**/desktop-only*",
+          // Photos and share images, not needed to boot.
+          "developers/**",
+          "contributors/**",
+          "event-images/**",
+          "pubmat/**",
+          "sponsors/sample-*",
+          "uplb-bg-og.jpg",
+          "socmed.png",
+        ],
         // Vercel skew protection appends ?dpl=<deployment> to every chunk
         // request. Without ignoring it, no precached chunk ever matches, and
         // offline boot silently depends on the browser HTTP cache (gone after
@@ -175,35 +184,6 @@ export default defineConfig({
             },
           },
           {
-            // OpenFreeMap fallback basemap: TileJSON, vector tiles, fonts,
-            // sprites — all on one host.
-            urlPattern: /^https:\/\/tiles\.openfreemap\.org\//i,
-            handler: "CacheFirst",
-            options: {
-              cacheName: "map-tiles",
-              expiration: {
-                maxEntries: 4000,
-                maxAgeSeconds: 60 * 60 * 24 * 30,
-                purgeOnQuotaError: true,
-              },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
-          {
-            // OSM raster last-resort basemap (a./b./c. tile hosts).
-            urlPattern: /^https:\/\/([a-z]\.)?tile\.openstreetmap\.org\//i,
-            handler: "CacheFirst",
-            options: {
-              cacheName: "map-tiles",
-              expiration: {
-                maxEntries: 4000,
-                maxAgeSeconds: 60 * 60 * 24 * 30,
-                purgeOnQuotaError: true,
-              },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
-          {
             // Sprites, glyphs, and shaded-relief rasters used by the map style
             urlPattern:
               /^https:\/\/(maputnik|orangemug|klokantech)\.github\.io\/.*/i,
@@ -224,7 +204,7 @@ export default defineConfig({
       manifest: {
         name: "Room TBA",
         description:
-          "An open-source website built to help BulSU students find their rooms across the Malolos campus",
+          "An open-source website built to help UPLB students find their rooms across the Los Baños campus",
         theme_color: "#a30e00",
         icons: [
           {
@@ -244,18 +224,6 @@ export default defineConfig({
   ],
 
   vite: {
-    resolve: {
-      alias: [
-        {
-          // workerd cannot compile hb.wasm from bytes; satori gets a
-          // pre-compiled module via src/lib/harfbuzzjs-worker.ts instead.
-          find: /^harfbuzzjs$/,
-          replacement: fileURLToPath(
-            new URL("./src/lib/harfbuzzjs-worker.ts", import.meta.url),
-          ),
-        },
-      ],
-    },
     preview: {
       host: "127.0.0.1",
     },
@@ -274,8 +242,8 @@ export default defineConfig({
   redirects: {
     "/contribute": "/?contribute=1",
     // The money report moved to the org site; keep both old paths alive.
-    "/wiki/transparency": "https://bulsu.tools/transparency",
-    "/transparency": "https://bulsu.tools/transparency",
+    "/wiki/transparency": "https://www.uplb.tools/transparency",
+    "/transparency": "https://www.uplb.tools/transparency",
     "/discord": campusCommunity.discordUrl,
     "/messenger": MESSENGER_CONTRIBUTE_TARGET,
     "/messenger/contribute": MESSENGER_CONTRIBUTE_TARGET,
@@ -291,8 +259,19 @@ export default defineConfig({
         access: "secret",
         context: "server",
       }),
-      // Google OAuth client ID (public, for client-side config check)
-      PUBLIC_GOOGLE_CLIENT_ID: envField.string({
+      // Public Kubo integration directory. Override locally for fixture/API testing.
+      KUBO_ROOM_TBA_DIRECTORY_URL: envField.string({
+        access: "secret",
+        context: "server",
+        optional: true,
+      }),
+      // Supabase JS client (Auth, Realtime, Storage). Separate from DATABASE_URL.
+      PUBLIC_SUPABASE_URL: envField.string({
+        access: "public",
+        context: "client",
+        optional: true,
+      }),
+      PUBLIC_SUPABASE_PUBLISHABLE_KEY: envField.string({
         access: "public",
         context: "client",
         optional: true,
@@ -332,25 +311,6 @@ export default defineConfig({
         optional: true,
       }),
       ADMIN_SESSION_SECRET: envField.string({
-        access: "secret",
-        context: "server",
-        optional: true,
-      }),
-      // Direct Google OAuth sign-in (/api/auth/google/*), replacing Supabase
-      // Auth. Both unset = Google sign-in reports "not configured".
-      GOOGLE_CLIENT_ID: envField.string({
-        access: "secret",
-        context: "server",
-        optional: true,
-      }),
-      GOOGLE_CLIENT_SECRET: envField.string({
-        access: "secret",
-        context: "server",
-        optional: true,
-      }),
-      // Optional override for the login callback redirect_uri registered in
-      // Google Cloud Console; defaults to <site>/api/auth/google/callback.
-      GOOGLE_REDIRECT_URI: envField.string({
         access: "secret",
         context: "server",
         optional: true,
@@ -405,7 +365,7 @@ export default defineConfig({
         context: "server",
         optional: true,
       }),
-      // From address, e.g. "Room TBA <noreply@room-tba.bulsu.tools>".
+      // From address, e.g. "Room TBA <digest@uplbtools.me>".
       RESEND_FROM_EMAIL: envField.string({
         access: "secret",
         context: "server",
@@ -415,14 +375,6 @@ export default defineConfig({
       // unset, the route page ships the deterministic description instead, so
       // local dev and forks work without an AI account.
       ANTHROPIC_API_KEY: envField.string({
-        access: "secret",
-        context: "server",
-        optional: true,
-      }),
-      // ALAB schedule bridge (#16): HMAC secret shared with the
-      // GradeSim/ALAB exporter. /api/contributions/alab-schedule returns 503
-      // while unset.
-      ALAB_BRIDGE_SECRET: envField.string({
         access: "secret",
         context: "server",
         optional: true,
@@ -498,5 +450,34 @@ export default defineConfig({
   },
   adapter: e2eNodeAdapter
     ? node({ mode: "standalone" })
-    : cloudflare({ prerenderEnvironment: "node" }),
+    : vercel({
+        // Old clients keep resolving their own deployment's hashed assets
+        // (?dpl= pinning) instead of 404ing after every release. Second
+        // layer of the boot-failure fix; the first is precaching pglite.
+        skewProtection: true,
+        // Entity SEO pages use prerender=false and render on first request; Vercel
+        // caches HTML at the edge (ISR). Admin writes revalidate via ISR_BYPASS_TOKEN.
+        isr: {
+          expiration: 60 * 60 * 24,
+          bypassToken: process.env.ISR_BYPASS_TOKEN,
+          // /og.png must stay a plain function: Vercel ISR keys its cache on
+          // pathname only, so ?t=/&s=/&k= variants all collapse into one cached
+          // PNG and every entity shares the first-rendered card (#651). The
+          // normal CDN cache (via the route's s-maxage) keys on the full URL.
+          // /reset-password carries a per-user ?token=, and ISR keys on the
+          // pathname alone: one cached render (an empty error body, in the
+          // 2026-10 outage) was served to every reset link for a day.
+          exclude: [
+            /^\/api\//,
+            /^\/og\.png$/,
+            /^\/reset-password\/?$/,
+            // Same for every per-user page: the staff dashboard (its
+            // logged-out redirect was cached for everyone), invites, and
+            // unsubscribe links.
+            /^\/admin(\/.*)?$/,
+            /^\/invite\/?$/,
+            /^\/unsubscribe\/?$/,
+          ],
+        },
+      }),
 });

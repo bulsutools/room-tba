@@ -35,6 +35,7 @@
   import MapLegend from "@ui/MapLegend.svelte";
   import TerrainControl from "@ui/TerrainControl.svelte";
   import { TERRAIN_ENABLED } from "@constants/map-terrain";
+  import TrailControl from "@ui/TrailControl.svelte";
   import MapChromeFabTrigger from "@ui/map-chrome/MapChromeFabTrigger.svelte";
   import MapTypePicker from "@ui/map-chrome/MapTypePicker.svelte";
   import Dialog from "@ui/modal/Dialog.svelte";
@@ -230,6 +231,7 @@
             {#if TERRAIN_ENABLED}
               <TerrainControl variant="row" />
             {/if}
+            <TrailControl />
             <SettingsRow
               label="Orgs, units and offices"
               supporting={poiSupporting(mapViewStore.showOrgs)}

@@ -3,80 +3,28 @@ import { tick } from "svelte";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import JeepneyStopPanel from "./JeepneyStopPanel.svelte";
 import { jeepneyStore, transitStore } from "@lib/store.svelte";
-import type { JeepneyRoute, JeepneyStop } from "@constants/jeepney-routes";
+import { JEEPNEY_ROUTES } from "@constants/jeepney-routes";
 import { transitStopKey } from "@lib/transit-reports";
 import {
   CROWDING_ESTIMATE_NOTE,
   CROWDING_REPORTS_NOTE,
 } from "@lib/transit-crowding";
-import { campusTransit } from "../../../campus.config";
 import {
   expectNoHorizontalOverflow,
   mountAtWidth,
 } from "@test/layout-assertions";
 
-// BulSU ships no bundled routes, so the panel tests inject fixtures shaped
-// like the upstream data they were written against: a 20-stop Kaliwa/Kanan
-// loop (terminal repeated, 19 distinct places) and a SNODLOB loop sharing the
-// Main Library kerb.
-const mkStop = (name: string, lat: number, lon: number): JeepneyStop => ({
-  name,
-  description: `${name} stop.`,
-  lat,
-  lon,
-});
-
-const TERMINAL = mkStop("Olivarez Plaza Mall", 14.17903, 121.23908);
-const kaliwaStops: JeepneyStop[] = [
-  TERMINAL,
-  ...Array.from({ length: 8 }, (_, i) =>
-    mkStop(`Kanan stop ${i + 1}`, 14.181 + i * 0.001, 121.241 + i * 0.0004),
-  ),
-  mkStop("Main Library", 14.2, 121.3),
-  ...Array.from({ length: 8 }, (_, i) =>
-    mkStop(`Kaliwa stop ${i + 1}`, 14.192 + i * 0.001, 121.245 + i * 0.0004),
-  ),
-  mkStop("Carabao Park / Landbank", 14.178, 121.238),
-  TERMINAL,
-];
-
-const kaliwaKanan: JeepneyRoute = {
-  id: "kaliwa-kanan",
-  name: "Kaliwa / Kanan",
-  description: "Campus jeep loop.",
-  color: "#000000",
-  fare: { regular: 15, discounted: 12 },
-  stops: kaliwaStops,
-};
-
-const SNODLOB_TERMINAL = mkStop("SNODLOB Terminal", 14.17, 121.24);
-const snodlob: JeepneyRoute = {
-  id: "snodlob",
-  name: "SNODLOB e-jeep",
-  description: "Campus loop.",
-  color: "#000000",
-  fare: { regular: 15, discounted: 12 },
-  stops: [
-    SNODLOB_TERMINAL,
-    mkStop("College Junction", 14.19, 121.26),
-    mkStop("BulSU Main Library", 14.2, 121.3),
-    SNODLOB_TERMINAL,
-  ],
-};
-
-const libraryIndex = kaliwaStops.findIndex((s) => s.name === "Main Library");
-
-beforeEach(() => {
-  transitStore.routes = [kaliwaKanan, snodlob];
-});
+const kaliwaKanan = JEEPNEY_ROUTES.find((r) => r.id === "kaliwa-kanan")!;
+const libraryIndex = kaliwaKanan.stops.findIndex(
+  (s) => s.name === "Main Library",
+);
 
 afterEach(() => {
-  transitStore.routes = [];
   transitStore.setReversed("kaliwa-kanan", false);
   jeepneyStore.clearRoute();
 });
 
-describe.skipIf(!campusTransit.enabled)("JeepneyStopPanel", () => {
+describe("JeepneyStopPanel", () => {
   test("lists every route serving the stop, with its direction", () => {
     jeepneyStore.openRouteOnMap("kaliwa-kanan");
     jeepneyStore.openStop(libraryIndex);
@@ -116,9 +64,9 @@ describe.skipIf(!campusTransit.enabled)("JeepneyStopPanel", () => {
   });
 });
 
-describe.skipIf(!campusTransit.enabled)("JeepneyStopPanel jeep reports", () => {
+describe("JeepneyStopPanel jeep reports", () => {
   const MIN = 60_000;
-  // Thursday 8 October 2026, 10:03 AM in Malolos (UTC+8).
+  // Thursday 8 October 2026, 10:03 AM in Los Baños (UTC+8).
   const NOW = Date.UTC(2026, 9, 8, 2, 3);
   const library = kaliwaKanan.stops[libraryIndex]!;
   const libraryKey = transitStopKey(library);
@@ -299,10 +247,11 @@ describe.skipIf(!campusTransit.enabled)("JeepneyStopPanel jeep reports", () => {
   });
 
   test("three full reports make the stop read busy", async () => {
+    const snodlob = JEEPNEY_ROUTES.find((r) => r.id === "snodlob")!;
     stubApi({
       reports: [3, 8, 12].map((minutesAgo) => ({
         routeId: "snodlob",
-        stopKey: transitStopKey(snodlob.stops[2]!),
+        stopKey: transitStopKey(snodlob.stops[0]!),
         direction: null,
         full: true,
         at: at(minutesAgo),

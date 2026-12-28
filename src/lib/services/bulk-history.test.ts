@@ -56,9 +56,9 @@ describe("toHistoryRow", () => {
   });
 
   it("keeps an explicit action and actor", () => {
-    const row = toHistoryRow({ ...op, action: "merge" }, "import-classes");
+    const row = toHistoryRow({ ...op, action: "merge" }, "import-amis");
     expect(row.action).toBe("merge");
-    expect(row.editedBy).toBe("import-classes");
+    expect(row.editedBy).toBe("import-amis");
   });
 
   it("rejects input that would violate the editor_history columns", () => {
