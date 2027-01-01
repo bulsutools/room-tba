@@ -1,7 +1,7 @@
 {
   "meta": {
     "campus": "BulSU Malolos Campus 1 + Campus 2",
-    "note": "Colleges only. Building/place pins intentionally empty — add via map editor (wrong seed coords were wiped)."
+    "note": "Seeded from the live room-tba.bulsu.edu.ph data on 2027-01-02. Coordinates are approximate pins; edit in the map editor. Class rows cover one CPE 3C section until the ALAB/registrar importer is enabled."
   },
   "colleges": [
     {
@@ -63,8 +63,316 @@
     {
       "collegeName": "College of Sports, Exercise and Recreation",
       "websiteLink": "https://www.bulsu.edu.ph/"
+    },
+    {
+      "collegeName": "Graduate School",
+      "websiteLink": "https://www.bulsu.edu.ph/"
     }
   ],
-  "buildings": [],
-  "places": []
+  "buildings": [
+    {
+      "buildingName": "Federizo Hall",
+      "lat": 14.85833,
+      "lon": 120.81472,
+      "buildingType": "non-admin",
+      "directions": "Campus 1. Home to College of Science, College of Arts and Letters, College of Architecture and Fine Arts, and parts of CSER."
+    },
+    {
+      "buildingName": "Alvarado Hall",
+      "lat": 14.857939955874926,
+      "lon": 120.81274853872469,
+      "buildingType": "non-admin",
+      "directions": "Campus 1. College of Industrial Technology. HR office is on the 4th floor for now."
+    },
+    {
+      "buildingName": "E-Library",
+      "lat": 14.858353211992423,
+      "lon": 120.8134891237168,
+      "buildingType": "non-admin",
+      "directions": "Campus 1 electronic library."
+    },
+    {
+      "buildingName": "College of Law Building",
+      "lat": 14.857742421442055,
+      "lon": 120.81363133306024,
+      "buildingType": "non-admin",
+      "directions": "Campus 1. College of Law."
+    },
+    {
+      "buildingName": "Mendoza Hall",
+      "lat": 14.859052720576216,
+      "lon": 120.81479903731014,
+      "buildingType": "non-admin",
+      "directions": "Campus 1. College of Social Sciences and Philosophy (CSSP)."
+    },
+    {
+      "buildingName": "CHTM Building",
+      "lat": 14.858202756224571,
+      "lon": 120.81320283952488,
+      "buildingType": "non-admin",
+      "directions": "Campus 1. College of Hospitality and Tourism Management."
+    },
+    {
+      "buildingName": "Valencia Hall",
+      "lat": 14.85791081210752,
+      "lon": 120.81509758008406,
+      "buildingType": "non-admin",
+      "directions": "Campus 1 multipurpose hall: sports, orientations, concerts. CSER also uses space in front of Valencia and Federizo."
+    },
+    {
+      "buildingName": "Natividad Hall",
+      "lat": 14.857647641643553,
+      "lon": 120.81442254133441,
+      "buildingType": "non-admin",
+      "directions": "Campus 1. College of Engineering (with COE Building 2 on Campus 2)."
+    },
+    {
+      "buildingName": "CBEA Building",
+      "lat": 14.858265699592252,
+      "lon": 120.81398259786448,
+      "buildingType": "non-admin",
+      "directions": "Campus 1. Behind SRC on the CS side. College of Business Education and Accountancy."
+    },
+    {
+      "buildingName": "CCJE Building",
+      "lat": 14.858152446306349,
+      "lon": 120.81554877563741,
+      "buildingType": "non-admin",
+      "directions": "Campus 1. Newer building beside Mendoza Hall. College of Criminal Justice Education."
+    },
+    {
+      "buildingName": "Pimentel Hall",
+      "lat": 14.857539737247066,
+      "lon": 120.81375883064862,
+      "buildingType": "non-admin",
+      "directions": "Campus 1. College of Information and Communications Technology and College of Nursing."
+    },
+    {
+      "buildingName": "Carpio Hall",
+      "lat": 14.857607725466565,
+      "lon": 120.81405008828796,
+      "buildingType": "non-admin",
+      "directions": "Campus 1. College of Education and Laboratory High School."
+    },
+    {
+      "buildingName": "CAFA Building Phase 1",
+      "lat": 14.861233070405333,
+      "lon": 120.81543275720458,
+      "buildingType": "non-admin",
+      "directions": "Campus 2. College of Architecture and Fine Arts expansion (Phase 1)."
+    },
+    {
+      "buildingName": "Research Building",
+      "lat": 14.86073598680035,
+      "lon": 120.8139721394387,
+      "buildingType": "non-admin",
+      "directions": "Campus 2. Abandoned former SMART research building near the PE area."
+    },
+    {
+      "buildingName": "COE Building 2",
+      "lat": 14.86085029406415,
+      "lon": 120.81459610935718,
+      "buildingType": "non-admin",
+      "directions": "Campus 2 (annex / former PIA lot). College of Engineering Building 2."
+    },
+    {
+      "buildingName": "Campus 2 PE Building",
+      "lat": 14.86050133549594,
+      "lon": 120.81372544819271,
+      "buildingType": "non-admin",
+      "directions": "Campus 2 PE facility near the contested carabao / research strip."
+    }
+  ],
+  "places": [
+    {
+      "name": "Campus 1 main gate area",
+      "category": "landmark",
+      "lat": 14.857338437469792,
+      "lon": 120.81241193594627,
+      "description": "Approximate Campus 1 entry along MacArthur Highway / Guinhawa."
+    },
+    {
+      "name": "Campus 2 gate area",
+      "category": "landmark",
+      "lat": 14.860205938482153,
+      "lon": 120.81471941368255,
+      "description": "Approximate Campus 2 annex entry across from Campus 1."
+    }
+  ],
+  "terms": [
+    {
+      "id": 20262,
+      "label": "2nd Semester AY 2026-2027",
+      "schoolYear": "2026-2027",
+      "semester": "2",
+      "isDefault": true,
+      "sortOrder": 1,
+      "startsOn": "2026-11-16",
+      "endsOn": null
+    }
+  ],
+  "rooms": [
+    {
+      "code": "NH 509",
+      "fullName": "Natividad Hall 509",
+      "buildingName": "Natividad Hall",
+      "category": "classroom"
+    },
+    {
+      "code": "NH 310",
+      "fullName": "Natividad Hall 310",
+      "buildingName": "Natividad Hall",
+      "category": "classroom"
+    },
+    {
+      "code": "COE 2 - 404",
+      "fullName": "COE Building 2 404",
+      "buildingName": "COE Building 2",
+      "category": "classroom"
+    },
+    {
+      "code": "COE 2 - 303",
+      "fullName": "COE Building 2 303",
+      "buildingName": "COE Building 2",
+      "category": "classroom"
+    },
+    {
+      "code": "COE 2 - 302B",
+      "fullName": "COE Building 2 302B",
+      "buildingName": "COE Building 2",
+      "category": "classroom"
+    },
+    {
+      "code": "COE 2 - 301A",
+      "fullName": "COE Building 2 301A",
+      "buildingName": "COE Building 2",
+      "category": "classroom"
+    }
+  ],
+  "classes": [
+    {
+      "termId": 20262,
+      "courseCode": "CPE 307",
+      "section": "CPE 3C",
+      "type": "LEC",
+      "schedule": [
+        "M 2:00PM-5:00PM"
+      ],
+      "roomCode": "NH 509",
+      "courseTitle": "Basic Occupational Health and Safety"
+    },
+    {
+      "termId": 20262,
+      "courseCode": "CPE 308",
+      "section": "CPE 3C",
+      "type": "LEC",
+      "schedule": [
+        "W 10:00AM-1:00PM"
+      ],
+      "roomCode": "COE 2 - 404",
+      "courseTitle": "Computer Networks and Security"
+    },
+    {
+      "termId": 20262,
+      "courseCode": "CPE 308L",
+      "section": "CPE 3C",
+      "type": "LAB",
+      "schedule": [
+        "Th 10:00AM-1:00PM",
+        "S 10:00AM-1:00PM"
+      ],
+      "roomCode": "COE 2 - 301A",
+      "courseTitle": "Computer Networks and Security Lab"
+    },
+    {
+      "termId": 20262,
+      "courseCode": "CPE 309",
+      "section": "CPE 3C",
+      "type": "LEC",
+      "schedule": [
+        "S 7:00AM-10:00AM"
+      ],
+      "roomCode": "COE 2 - 303",
+      "courseTitle": "Microprocessors"
+    },
+    {
+      "termId": 20262,
+      "courseCode": "CPE 309L",
+      "section": "CPE 3C",
+      "type": "LAB",
+      "schedule": [
+        "T 2:00PM-5:00PM",
+        "Th 2:00PM-5:00PM"
+      ],
+      "roomCode": "COE 2 - 302B",
+      "courseTitle": "Microprocessors Lab"
+    },
+    {
+      "termId": 20262,
+      "courseCode": "CPE 310",
+      "section": "CPE 3C",
+      "type": "LEC",
+      "schedule": [
+        "W 5:00PM-7:00PM"
+      ],
+      "roomCode": "COE 2 - 404",
+      "courseTitle": "Methods of Research"
+    },
+    {
+      "termId": 20262,
+      "courseCode": "CPE 311L",
+      "section": "CPE 3C",
+      "type": "LAB",
+      "schedule": [
+        "Th 5:00PM-8:00PM"
+      ],
+      "roomCode": "NH 310",
+      "courseTitle": "Introduction to HDL"
+    },
+    {
+      "termId": 20262,
+      "courseCode": "CPE 312L",
+      "section": "CPE 3C",
+      "type": "LAB",
+      "schedule": [
+        "S 2:00PM-5:00PM"
+      ],
+      "roomCode": "COE 2 - 404",
+      "courseTitle": "Elective 1"
+    },
+    {
+      "termId": 20262,
+      "courseCode": "CPE 313L",
+      "section": "CPE 3C",
+      "type": "LAB",
+      "schedule": [
+        "T 10:00AM-1:00PM",
+        "W 7:00AM-10:00AM"
+      ],
+      "roomCode": "NH 310",
+      "courseTitle": "Computer Engineering Drafting and Design"
+    },
+    {
+      "termId": 20262,
+      "courseCode": "CPE 314",
+      "section": "CPE 3C",
+      "type": "LEC",
+      "schedule": [
+        "W 2:00PM-4:00PM"
+      ],
+      "roomCode": "COE 2 - 303",
+      "courseTitle": "CpE laws and Professional Practice"
+    },
+    {
+      "termId": 20262,
+      "courseCode": "CPE 316",
+      "section": "CPE 3C",
+      "type": "LEC",
+      "schedule": [
+        "T 5:00PM-8:00PM"
+      ],
+      "roomCode": "COE 2 - 303",
+      "courseTitle": "Project Management"
+    }
+  ]
 }

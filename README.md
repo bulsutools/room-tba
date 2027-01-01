@@ -25,7 +25,7 @@ _Buildings, colleges, and "where is Federizo?" on the BulSU Malolos Campus 1 + C
 
 No account needed to browse. Editors fix pins in the same app (`/?editor=login`).
 
-> **Data note:** Seed file keeps **colleges only**. Building/place pins start empty — add them in the map editor. Room schedules need a registrar importer later (the upstream course-system scripts do not apply). Wrong data? [Open an issue](https://github.com/bulsutools/room-tba/issues/new/choose).
+> **Data note:** `data/bulsu-seed.json` now carries the live BulSU colleges, 16 buildings, 2 places, 6 rooms, the AY 2026-2027 2nd-semester term, and the 11 CPE 3C class rows captured from production. Coordinates are approximate pins you can correct in the editor. Room schedules still need a full registrar/ALAB importer (the ALAB bridge is ready once `ALAB_BRIDGE_SECRET` is configured). Wrong data? [Open an issue](https://github.com/bulsutools/room-tba/issues/new/choose).
 
 ---
 
@@ -88,7 +88,7 @@ cp .env.example .env.local
 # Fill DATABASE_URL (Neon), ADMIN_PASSWORD, ADMIN_SESSION_SECRET, PUBLIC_MAPTILER_KEY
 
 bun install
-bun run setup:bulsu   # schema push if needed + seed colleges (pins empty)
+bun run setup:bulsu   # schema push if needed + seed the BulSU campus data
 bunx astro dev --port 4331
 ```
 
@@ -105,14 +105,14 @@ Dry-run: `bun run seed:bulsu -- --dry-run`
 | Jeepney routes | `data/transit/routes.json` (empty until #7 field data lands) |
 | College / building copy | Side panel editor |
 | Photos | Event/image upload when R2 is configured |
-| Class schedules | Future registrar importer (not the upstream course system) |
+| Class schedules | Captured CPE 3C section seeded today; full term import needs ALAB bridge secret or registrar importer |
 
 ### Commands worth knowing
 
 | Command | Does what |
 | --- | --- |
 | `bun run setup:bulsu` | First-run: env check, schema push if needed, seed |
-| `bun run seed:bulsu` | Upsert from `data/bulsu-seed.json` (colleges today; buildings/places when filled) |
+| `bun run seed:bulsu` | Upsert colleges, buildings, places, terms, rooms and classes from `data/bulsu-seed.json` |
 | `bunx astro dev --port 4331` | Dev server (4321 often taken by other projects) |
 | `bun run build` | Production build (**needs** `DATABASE_URL`) |
 | `bun test src/lib src/constants` | Unit tests |

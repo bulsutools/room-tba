@@ -13,13 +13,20 @@ export const TERM_CALENDAR_WINDOWS: Record<
     finalsStartsOn?: string;
     finalsEndsOn?: string;
   }
-> = {};
+> = {
+  // BulSU AY 2026-2027 2nd Semester starts 2026-11-16 (official University
+  // Calendar / OVPAA Memo 37 s. 2026). End of classes is not yet published on
+  // the official calendar, so the window is intentionally omitted until then.
+};
 
 /**
  * Last day of change of enrollment per term (Asia/Manila, date-only). Until
  * this date, course offerings can still change — surfaced in the planner note.
  */
-export const CHANGE_OF_MATRICULATION_ENDS: Record<number, string> = {};
+export const CHANGE_OF_MATRICULATION_ENDS: Record<number, string> = {
+  // Official University Calendar: Change of Matriculation for 2nd Semester AY 2026-2027 is Nov 16-28, 2026.
+  20262: "2026-11-28",
+};
 
 /** Human date ("August 7, 2026") for a term's last day of change of
  *  enrollment, or null when unknown. */
@@ -50,7 +57,19 @@ const REGISTRAR_CALENDAR_MILESTONES: {
   label: string;
   startsOn?: string;
   endsOn?: string;
-}[] = [];
+}[] = [
+  {
+    termId: 20262,
+    label: "Start of Classes, 2nd Semester AY 2026-2027",
+    startsOn: "2026-11-16",
+  },
+  {
+    termId: 20262,
+    label: "Change of Matriculation, 2nd Semester AY 2026-2027",
+    startsOn: "2026-11-16",
+    endsOn: "2026-11-28",
+  },
+];
 
 /**
  * The registrar's "Change of Enrollment Period" for a term, from the

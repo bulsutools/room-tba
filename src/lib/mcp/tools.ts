@@ -607,7 +607,7 @@ export const MCP_TOOLS = [
   {
     name: "get_academic_calendar",
     description:
-      "UPLB academic calendar: term instructional/finals windows, registrar milestones (registration, dropping, midsem, finals), and official holidays.",
+      "BulSU academic calendar: term instructional/finals windows, registrar milestones (registration, dropping, midsem, finals), and official holidays.",
     inputSchema: { type: "object", properties: {} },
   },
   {
