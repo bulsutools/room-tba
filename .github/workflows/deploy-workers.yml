@@ -32,6 +32,15 @@ jobs:
           # No page queries the database at build time; the schema only
           # requires the variable to be set. A real secret wins when present.
           DATABASE_URL: ${{ secrets.DATABASE_URL || 'postgres://127.0.0.1:1/placeholder' }}
+          # astro:env/client vars are inlined into the client bundle at build
+          # time — Worker secrets/vars cannot supply them at runtime. Without
+          # this the Turnstile widget renders nothing while the server (which
+          # has TURNSTILE_SECRET_KEY) still rejects the tokenless auth calls.
+          # Public value from the Cloudflare Turnstile widget `roomtba`.
+          PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY || '0x4AAAAAAGL-3X7M44WnKRjV' }}
+          # Same OAuth client ID as the Worker's GOOGLE_CLIENT_ID secret
+          # (public by design; shown in the accounts.google.com redirect).
+          PUBLIC_GOOGLE_CLIENT_ID: ${{ vars.PUBLIC_GOOGLE_CLIENT_ID || '792087175712-kleo3l44s0o6k73hothdk6g2rful95hj.apps.googleusercontent.com' }}
 
       # The root wrangler.jsonc is the dev config (`wrangler dev`); `main`
       # there is a package specifier, not a built file. `astro build` emits
