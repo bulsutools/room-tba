@@ -205,7 +205,7 @@
                 Option {proposal.rank + 1}
               </span>
               <span class="assistant__proposal-meta">
-                {proposal.daysOnCampus}d · {proposal.notes.join(" · ")}
+                {proposal.daysOnCampus}d / {proposal.notes.join(" / ")}
               </span>
             </div>
             <ul class="assistant__picks">
@@ -268,7 +268,7 @@
                 Option {proposal.rank + 1}
               </span>
               <span class="assistant__proposal-meta">
-                {proposal.notes.join(" · ")}
+                {proposal.notes.join(" / ")}
               </span>
             </div>
             <ul class="assistant__picks">

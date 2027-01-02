@@ -555,10 +555,10 @@ function facilitySecondary(records: FacilityRecord[]): string {
     const stat = facilityStatLabel(record);
     return stat
       ? `${facilityLocationShort(record)} ${stat}`
-      : `${FACILITY_TYPE_LABELS[record.type]} · ${facilityLocationShort(record)}`;
+      : `${FACILITY_TYPE_LABELS[record.type]} / ${facilityLocationShort(record)}`;
   });
   if (records.length > 2) parts.push(`+${records.length - 2} more`);
-  return parts.join(" · ");
+  return parts.join(" / ");
 }
 
 function takeFacilityMatches(

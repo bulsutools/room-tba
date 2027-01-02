@@ -151,20 +151,20 @@ function relativeAgeLabel(at: number, now: Date): string {
   return format.format(-Math.round(age / 1000), "second");
 }
 
-/** "Floor 3 · CR FB", "Floor 2", or "Whole building". */
+/** "Floor 3 / CR FB", "Floor 2", or "Whole building". */
 export function facilityLocationLabel(record: FacilityRecord): string {
   const parts: string[] = [];
   if (record.floor != null) parts.push(`Floor ${record.floor}`);
   if (record.room?.trim()) parts.push(record.room.trim());
-  return parts.length ? parts.join(" · ") : "Whole building";
+  return parts.length ? parts.join(" / ") : "Whole building";
 }
 
-/** Compact location for search suggestion secondary lines: "F3 · CR FB". */
+/** Compact location for search suggestion secondary lines: "F3 / CR FB". */
 export function facilityLocationShort(record: FacilityRecord): string {
   const parts: string[] = [];
   if (record.floor != null) parts.push(`F${record.floor}`);
   if (record.room?.trim()) parts.push(record.room.trim());
-  return parts.length ? parts.join(" · ") : "Building";
+  return parts.length ? parts.join(" / ") : "Building";
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -479,7 +479,7 @@ export function facilityStatLabel(record: FacilityRecord): string {
       if (record.attributes.cleanliness !== undefined) {
         parts.push(`cleanliness ${record.attributes.cleanliness}/5`);
       }
-      return parts.length ? parts.join(" · ") : "";
+      return parts.length ? parts.join(" / ") : "";
     }
     case "computer_lab": {
       const { unitsFree, unitsTotal } = record.attributes;

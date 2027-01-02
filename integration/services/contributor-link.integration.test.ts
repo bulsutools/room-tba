@@ -158,19 +158,21 @@ describeIntegration("linkOrCreateContributorFromGoogle (#456)", () => {
     const { linkOrCreateContributorFromGoogle } = await import(
       "@lib/services/admin-user-service"
     );
+    let createdUsername = "";
     try {
       const user = await linkOrCreateContributorFromGoogle({
         sub: unverifiedSub,
         email: existingEmail,
         emailVerified: false,
       });
+      createdUsername = user?.username ?? "";
       // Must NOT resolve to the existing admin row.
       expect(user?.role).toBe("contributor");
       expect(user?.username).not.toBe("e2e-google-unverified-victim");
 
       const { rows } = await client.query(
-        "SELECT email, supabase_user_id FROM admin_users WHERE email = $1",
-        [existingEmail],
+        "SELECT email, supabase_user_id FROM admin_users WHERE id = $1",
+        [user!.id],
       );
       // New account stores no unverified email.
       expect(rows[0]?.email).toBeNull();
@@ -181,8 +183,8 @@ describeIntegration("linkOrCreateContributorFromGoogle (#456)", () => {
       expect(victim.rows[0]?.supabase_user_id).toBeNull();
     } finally {
       await client.query(
-        `DELETE FROM admin_users WHERE email = $1 OR username LIKE 'e2e-google-unverified%'`,
-        [existingEmail],
+        `DELETE FROM admin_users WHERE email = $1 OR username LIKE 'e2e-google-unverified%' OR username = $2`,
+        [existingEmail, createdUsername],
       );
     }
   });

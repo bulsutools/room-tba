@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+import { TERM_CALENDAR_WINDOWS } from "../term-calendar.js";
 import { formatMinutes, planStudyBlocks } from "./study-blocks.js";
 import type { TimetableConstraints } from "./types.js";
 
@@ -70,18 +71,32 @@ describe("planStudyBlocks", () => {
   });
 
   it("skips finals week from the term calendar", () => {
-    // Week of Mon 2026-05-11 contains finals Fri 2026-05-15 → Sat 2026-05-22.
-    const today = new Date("2026-05-11T10:00:00+08:00");
-    const proposals = planStudyBlocks({
-      term: TERM,
-      today,
-      constraints: { allowedDays: [4, 5] }, // Fri + Sat only
-      sessionMinutes: 120,
-    });
-    for (const proposal of proposals) {
-      for (const date of sessionDates(proposal)) {
-        expect(date >= "2026-05-15" && date <= "2026-05-22").toBe(false);
+    // BulSU has no calendar window for 1252 yet; inject one for this test and
+    // restore the map afterwards (see term-calendar.ts).
+    const previous = TERM_CALENDAR_WINDOWS[TERM.id];
+    TERM_CALENDAR_WINDOWS[TERM.id] = {
+      startsOn: "2026-01-19",
+      endsOn: "2026-05-31",
+      finalsStartsOn: "2026-05-15",
+      finalsEndsOn: "2026-05-22",
+    };
+    try {
+      // Week of Mon 2026-05-11 contains finals Fri 2026-05-15 → Sat 2026-05-22.
+      const today = new Date("2026-05-11T10:00:00+08:00");
+      const proposals = planStudyBlocks({
+        term: TERM,
+        today,
+        constraints: { allowedDays: [4, 5] }, // Fri + Sat only
+        sessionMinutes: 120,
+      });
+      for (const proposal of proposals) {
+        for (const date of sessionDates(proposal)) {
+          expect(date >= "2026-05-15" && date <= "2026-05-22").toBe(false);
+        }
       }
+    } finally {
+      if (previous) TERM_CALENDAR_WINDOWS[TERM.id] = previous;
+      else delete TERM_CALENDAR_WINDOWS[TERM.id];
     }
   });
 
