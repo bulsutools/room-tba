@@ -22,6 +22,7 @@ import {
   buildingsTable,
   classesTable,
   collegesTable,
+  editorHistoryTable,
   placesTable,
   roomsTable,
   termsTable,
@@ -42,6 +43,7 @@ loadEnv();
 const SEED_PATH = join(import.meta.dir, "..", "data", "bulsu-seed.json");
 const dryRun = process.argv.includes("--dry-run");
 const overwrite = process.argv.includes("--overwrite");
+const runKey = `seed-bulsu-${new Date().toISOString().replace(/[^0-9]/g, "").slice(0, 14)}`;
 
 type Seed = {
   meta: { campus: string; note?: string };
@@ -174,6 +176,35 @@ function nameKey(name: string) {
   return normalizeAlias(name);
 }
 
+type HistoryTx = {
+  insert: typeof db.insert;
+};
+
+async function recordSeedHistory(
+  tx: HistoryTx,
+  entry: {
+    entityType: string;
+    entityId: number;
+    before: unknown;
+    after: unknown;
+    versionBefore?: number | null;
+    versionAfter?: number | null;
+    reason: string;
+  },
+) {
+  await tx.insert(editorHistoryTable).values({
+    entityType: entry.entityType,
+    entityId: entry.entityId,
+    action: "bulk-update",
+    before: entry.before,
+    after: entry.after,
+    versionBefore: entry.versionBefore ?? null,
+    versionAfter: entry.versionAfter ?? null,
+    editedBy: "maintenance-script",
+    summary: `[bulk:${runKey}] ${entry.reason}`,
+  });
+}
+
 try {
   const counts: Record<string, { inserted: number; updated: number }> = {};
   const bump = (entity: string, kind: "inserted" | "updated") => {
@@ -225,16 +256,26 @@ try {
       if (existing) {
         if (!overwrite) continue;
         const changed =
-          existing.buildingName !== values.buildingName ||
+          existing.name !== values.buildingName ||
           existing.lat !== values.lat ||
           existing.lon !== values.lon ||
           existing.buildingType !== values.buildingType ||
           existing.directions !== values.directions;
         if (!changed) continue;
+        const nextVersion = existing.version + 1;
         await tx
           .update(buildingsTable)
-          .set({ ...values, version: existing.version + 1, updatedAt: new Date().toISOString() })
+          .set({ ...values, version: nextVersion, updatedAt: new Date().toISOString() })
           .where(eq(buildingsTable.id, existing.id));
+        await recordSeedHistory(tx, {
+          entityType: "building",
+          entityId: existing.id,
+          before: existing,
+          after: { ...values, version: nextVersion },
+          versionBefore: existing.version,
+          versionAfter: nextVersion,
+          reason: "seed:bulsu --overwrite building update",
+        });
         bump("buildings", "updated");
       } else {
         const [inserted] = await tx
@@ -287,10 +328,20 @@ try {
           existing.lon !== values.lon ||
           existing.description !== values.description;
         if (!changed) continue;
+        const nextVersion = existing.version + 1;
         await tx
           .update(placesTable)
-          .set({ ...values, version: existing.version + 1, updatedAt: new Date().toISOString() })
+          .set({ ...values, version: nextVersion, updatedAt: new Date().toISOString() })
           .where(eq(placesTable.id, existing.id));
+        await recordSeedHistory(tx, {
+          entityType: "place",
+          entityId: existing.id,
+          before: existing,
+          after: { ...values, version: nextVersion },
+          versionBefore: existing.version,
+          versionAfter: nextVersion,
+          reason: "seed:bulsu --overwrite place update",
+        });
         bump("places", "updated");
       } else {
         const [inserted] = await tx
@@ -313,6 +364,7 @@ try {
     // Terms (upsert by id). Keep another existing default term if one exists;
     // for existing rows preserve omitted fields such as endsOn/isActive.
     const terms = seed.terms ?? [];
+    const insertedTermIds = new Set<number>();
     if (terms.length) {
       const existingDefaults = await tx
         .select({ id: termsTable.id })
@@ -351,6 +403,7 @@ try {
           bump("terms", "updated");
         } else {
           await tx.insert(termsTable).values({ id: term.id, ...insertValues });
+          insertedTermIds.add(term.id);
           bump("terms", "inserted");
         }
       }
@@ -387,6 +440,8 @@ try {
       const buildingId = buildingByKey.get(nameKey(room.buildingName))?.id ?? null;
       const existing = matches[0];
       if (existing) {
+        roomIdBySeedCode.set(room.code, existing.id);
+        if (!overwrite) continue;
         const updateValues: Record<string, unknown> = {
           fullName: room.fullName ?? existing.fullName,
           buildingId: buildingId ?? existing.buildingId,
@@ -399,13 +454,22 @@ try {
           (updateValues.category ?? null) !== existing.category ||
           (room.directions !== undefined && room.directions !== existing.directions);
         if (changed) {
+          const nextVersion = existing.version + 1;
           await tx
             .update(roomsTable)
-            .set({ ...updateValues, version: existing.version + 1, updatedAt: new Date().toISOString() })
+            .set({ ...updateValues, version: nextVersion, updatedAt: new Date().toISOString() })
             .where(eq(roomsTable.id, existing.id));
+          await recordSeedHistory(tx, {
+            entityType: "room",
+            entityId: existing.id,
+            before: existing,
+            after: { ...updateValues, version: nextVersion },
+            versionBefore: existing.version,
+            versionAfter: nextVersion,
+            reason: "seed:bulsu --overwrite room update",
+          });
           bump("rooms", "updated");
         }
-        roomIdBySeedCode.set(room.code, existing.id);
       } else {
         const [inserted] = await tx
           .insert(roomsTable)
@@ -494,7 +558,15 @@ try {
       });
       if (overwrite) {
         for (const { id, row } of updates) {
+          const before = existingByKey.get(classNaturalKey(row));
           await tx.update(classesTable).set(row).where(eq(classesTable.id, id));
+          await recordSeedHistory(tx, {
+            entityType: "class",
+            entityId: id,
+            before: before ?? null,
+            after: row,
+            reason: "seed:bulsu --overwrite class update",
+          });
         }
       }
       if (inserts.length > 0) await tx.insert(classesTable).values(inserts);
@@ -502,10 +574,12 @@ try {
         inserted: summary.inserted,
         updated: overwrite ? summary.updated : 0,
       };
-      await tx
-        .update(termsTable)
-        .set({ classesImportedAt: new Date().toISOString() })
-        .where(inArray(termsTable.id, termIds));
+      if (insertedTermIds.size > 0) {
+        await tx
+          .update(termsTable)
+          .set({ classesImportedAt: new Date().toISOString() })
+          .where(inArray(termsTable.id, [...insertedTermIds]));
+      }
     }
 
     for (const tableName of SYNC_TABLES) {
