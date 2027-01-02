@@ -18,6 +18,7 @@ loadEnv();
 
 const skipPush = process.argv.includes("--skip-push");
 const dryRun = process.argv.includes("--dry-run");
+const overwrite = process.argv.includes("--overwrite");
 
 function fail(message: string): never {
   console.error(`setup:bulsu: ${message}`);
@@ -94,6 +95,7 @@ if (needsPush) {
 ok(dryRun ? "dry-run seed" : "seeding BulSU campus data (colleges, buildings, places, terms, rooms, classes)");
 const seedArgs = ["run", "scripts/seed-bulsu-campus.ts"];
 if (dryRun) seedArgs.push("--dry-run");
+if (overwrite) seedArgs.push("--overwrite");
 const seed = spawnSync("bun", seedArgs, {
   stdio: "inherit",
   env: process.env,

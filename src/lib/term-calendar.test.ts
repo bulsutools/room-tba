@@ -142,7 +142,11 @@ describe("changeOfMatriculationLabel", () => {
 });
 
 describe("changeOfMatriculationPeriod", () => {
-  test("returns null for every term while the map is empty", () => {
+  test("reads the shared BulSU milestone and returns null when unknown", () => {
+    expect(changeOfMatriculationPeriod(20262)).toEqual({
+      startsOn: "2026-11-16",
+      endsOn: "2026-11-28",
+    });
     expect(changeOfMatriculationPeriod(1261)).toBeNull();
     expect(changeOfMatriculationPeriod(9999)).toBeNull();
     expect(changeOfMatriculationPeriod(null)).toBeNull();

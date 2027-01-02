@@ -75,9 +75,31 @@ export type AcademicCalendarData = {
   holidays: { label: string; startsOn: string }[];
 };
 
-// No BulSU registrar calendar has been imported yet; add parsed calendars
-// here (data shape: { terms, milestones, holidays }) when one exists.
-const CALENDARS: AcademicCalendarData[] = [];
+// BulSU calendar data we can source officially today. Start of classes uses
+// equal start/end dates; the 2nd-semester end date is not published yet.
+const BULSU_AY_2026_2027_SEM2: AcademicCalendarData = {
+  milestones: [
+    {
+      termId: 20262,
+      label: "Start of Classes, 2nd Semester AY 2026-2027",
+      kind: "milestone",
+      startsOn: "2026-11-16",
+      endsOn: "2026-11-16",
+    },
+    {
+      termId: 20262,
+      label: "Change of Matriculation, 2nd Semester AY 2026-2027",
+      kind: "period",
+      startsOn: "2026-11-16",
+      endsOn: "2026-11-28",
+    },
+  ],
+  holidays: [],
+};
+
+// Add more parsed BulSU calendars here (data shape: { milestones, holidays })
+// as official sources are imported.
+const CALENDARS: AcademicCalendarData[] = [BULSU_AY_2026_2027_SEM2];
 
 let activeCalendars = CALENDARS;
 

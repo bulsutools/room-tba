@@ -101,7 +101,7 @@ Dry-run: `bun run seed:bulsu -- --dry-run`
 
 | Surface | Where |
 | --- | --- |
-| Building / place pins | Map editor (seed file leaves these empty on purpose) |
+| Building / place pins | Map editor; `data/bulsu-seed.json` seeds 16 buildings and 2 places, and reruns preserve editor corrections unless `--overwrite` is passed |
 | Jeepney routes | `data/transit/routes.json` (empty until #7 field data lands) |
 | College / building copy | Side panel editor |
 | Photos | Event/image upload when R2 is configured |
@@ -130,7 +130,7 @@ Optional env vars: [`.env.example`](.env.example). Set `PUBLIC_APP_ENV=staging` 
 ```
 room-tba/
   src/campus.config.ts     BulSU site + map bounds
-  data/bulsu-seed.json     Colleges (+ empty buildings/places)
+  data/bulsu-seed.json     Colleges, buildings, places, terms, rooms, classes
   scripts/seed-bulsu-campus.ts
   scripts/first-run-bulsu.ts
   drizzle/                 schema + migrations

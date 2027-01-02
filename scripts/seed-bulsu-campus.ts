@@ -5,7 +5,11 @@
  *
  * Usage:
  *   bun run seed:bulsu
- *   bun run scripts/seed-bulsu-campus.ts [--dry-run]
+ *   bun run scripts/seed-bulsu-campus.ts [--dry-run] [--overwrite]
+ *
+ * Existing buildings, places, rooms and classes are left untouched by default
+ * so editor corrections and later imports survive a rerun; pass --overwrite to
+ * replace them with the seed values.
  */
 
 import { randomUUID } from "node:crypto";
@@ -30,12 +34,14 @@ import {
   summarizeImportChanges,
 } from "@lib/class-import/import-classes";
 import { normalizeAlias } from "../src/lib/site";
+import { normalizeRoomCode } from "../src/lib/normalize-room-code";
 import { loadEnv } from "./load-env";
 
 loadEnv();
 
 const SEED_PATH = join(import.meta.dir, "..", "data", "bulsu-seed.json");
 const dryRun = process.argv.includes("--dry-run");
+const overwrite = process.argv.includes("--overwrite");
 
 type Seed = {
   meta: { campus: string; note?: string };
@@ -192,11 +198,20 @@ try {
       bump("colleges", "inserted");
     }
 
-    // Buildings (matched by normalized name; update existing rows so seed fixes land).
+    // Buildings (matched by normalized name). Existing rows are preserved by
+    // default so editor-corrected pins survive; --overwrite applies seed values.
     const existingBuildings = await tx
-      .select({ id: buildingsTable.id, name: buildingsTable.buildingName })
+      .select({
+        id: buildingsTable.id,
+        name: buildingsTable.buildingName,
+        lat: buildingsTable.lat,
+        lon: buildingsTable.lon,
+        buildingType: buildingsTable.buildingType,
+        directions: buildingsTable.directions,
+        version: buildingsTable.version,
+      })
       .from(buildingsTable);
-    const buildingIdByName = new Map(existingBuildings.map((b) => [nameKey(b.name), b.id]));
+    const buildingByKey = new Map(existingBuildings.map((b) => [nameKey(b.name), b]));
     for (const row of seed.buildings) {
       const key = nameKey(row.buildingName);
       const values = {
@@ -206,25 +221,53 @@ try {
         buildingType: row.buildingType === "admin" ? ("admin" as const) : ("non-admin" as const),
         directions: row.directions?.trim() ?? "",
       };
-      const existingId = buildingIdByName.get(key);
-      if (existingId != null) {
-        await tx.update(buildingsTable).set(values).where(eq(buildingsTable.id, existingId));
+      const existing = buildingByKey.get(key);
+      if (existing) {
+        if (!overwrite) continue;
+        const changed =
+          existing.buildingName !== values.buildingName ||
+          existing.lat !== values.lat ||
+          existing.lon !== values.lon ||
+          existing.buildingType !== values.buildingType ||
+          existing.directions !== values.directions;
+        if (!changed) continue;
+        await tx
+          .update(buildingsTable)
+          .set({ ...values, version: existing.version + 1, updatedAt: new Date().toISOString() })
+          .where(eq(buildingsTable.id, existing.id));
         bump("buildings", "updated");
       } else {
         const [inserted] = await tx
           .insert(buildingsTable)
           .values(values)
-          .returning({ id: buildingsTable.id });
-        buildingIdByName.set(key, inserted.id);
+          .returning({ id: buildingsTable.id, name: buildingsTable.buildingName });
+        buildingByKey.set(key, {
+          id: inserted.id,
+          name: inserted.name,
+          lat: values.lat,
+          lon: values.lon,
+          buildingType: values.buildingType,
+          directions: values.directions,
+          version: 1,
+        });
         bump("buildings", "inserted");
       }
     }
 
-    // Places (matched by normalized name).
+    // Places (matched by normalized name). Existing rows are preserved by
+    // default; --overwrite applies seed values.
     const existingPlaces = await tx
-      .select({ id: placesTable.id, name: placesTable.name })
+      .select({
+        id: placesTable.id,
+        name: placesTable.name,
+        category: placesTable.category,
+        lat: placesTable.lat,
+        lon: placesTable.lon,
+        description: placesTable.description,
+        version: placesTable.version,
+      })
       .from(placesTable);
-    const placeIdByName = new Map(existingPlaces.map((p) => [nameKey(p.name), p.id]));
+    const placeByKey = new Map(existingPlaces.map((p) => [nameKey(p.name), p]));
     for (const row of seed.places) {
       const key = nameKey(row.name);
       const values = {
@@ -234,21 +277,41 @@ try {
         lon: row.lon,
         description: row.description ?? null,
       };
-      const existingId = placeIdByName.get(key);
-      if (existingId != null) {
-        await tx.update(placesTable).set(values).where(eq(placesTable.id, existingId));
+      const existing = placeByKey.get(key);
+      if (existing) {
+        if (!overwrite) continue;
+        const changed =
+          existing.name !== values.name ||
+          existing.category !== values.category ||
+          existing.lat !== values.lat ||
+          existing.lon !== values.lon ||
+          existing.description !== values.description;
+        if (!changed) continue;
+        await tx
+          .update(placesTable)
+          .set({ ...values, version: existing.version + 1, updatedAt: new Date().toISOString() })
+          .where(eq(placesTable.id, existing.id));
         bump("places", "updated");
       } else {
         const [inserted] = await tx
           .insert(placesTable)
           .values(values)
-          .returning({ id: placesTable.id });
-        placeIdByName.set(key, inserted.id);
+          .returning({ id: placesTable.id, name: placesTable.name });
+        placeByKey.set(key, {
+          id: inserted.id,
+          name: inserted.name,
+          category: values.category,
+          lat: values.lat,
+          lon: values.lon,
+          description: values.description,
+          version: 1,
+        });
         bump("places", "inserted");
       }
     }
 
-    // Terms (upsert by id). Keep another existing default term if one exists.
+    // Terms (upsert by id). Keep another existing default term if one exists;
+    // for existing rows preserve omitted fields such as endsOn/isActive.
     const terms = seed.terms ?? [];
     if (terms.length) {
       const existingDefaults = await tx
@@ -266,7 +329,7 @@ try {
         ).map((t) => t.id),
       );
       for (const term of terms) {
-        const values = {
+        const insertValues = {
           label: term.label,
           schoolYear: term.schoolYear ?? null,
           semester: term.semester ?? null,
@@ -276,37 +339,96 @@ try {
           isActive: true,
           sortOrder: term.sortOrder ?? 0,
         };
-        await tx
-          .insert(termsTable)
-          .values({ id: term.id, ...values })
-          .onConflictDoUpdate({ target: termsTable.id, set: values });
-        bump("terms", existingTermIds.has(term.id) ? "updated" : "inserted");
+        if (existingTermIds.has(term.id)) {
+          const updateValues: Record<string, unknown> = { label: term.label };
+          if (term.schoolYear !== undefined) updateValues.schoolYear = term.schoolYear;
+          if (term.semester !== undefined) updateValues.semester = term.semester;
+          if (term.startsOn != null) updateValues.startsOn = term.startsOn;
+          if (term.endsOn != null) updateValues.endsOn = term.endsOn;
+          if (term.sortOrder !== undefined) updateValues.sortOrder = term.sortOrder;
+          if (term.isDefault !== undefined && !foreignDefault) updateValues.isDefault = term.isDefault;
+          await tx.update(termsTable).set(updateValues).where(eq(termsTable.id, term.id));
+          bump("terms", "updated");
+        } else {
+          await tx.insert(termsTable).values({ id: term.id, ...insertValues });
+          bump("terms", "inserted");
+        }
       }
     }
 
-    // Rooms (matched by room code).
+    // Rooms (matched by normalized room code so spacing variants reuse a row).
     const roomRows = await tx
-      .select({ id: roomsTable.id, code: roomsTable.roomCode })
+      .select({
+        id: roomsTable.id,
+        code: roomsTable.roomCode,
+        fullName: roomsTable.fullName,
+        buildingId: roomsTable.buildingId,
+        category: roomsTable.category,
+        directions: roomsTable.directions,
+        version: roomsTable.version,
+      })
       .from(roomsTable);
-    const roomIdByCode = new Map(roomRows.map((r) => [r.code, r.id]));
+    const roomsByNorm = new Map<string, typeof roomRows>();
+    for (const row of roomRows) {
+      const key = normalizeRoomCode(row.code);
+      const list = roomsByNorm.get(key) ?? [];
+      list.push(row);
+      roomsByNorm.set(key, list);
+    }
+    const roomIdBySeedCode = new Map<string, number>();
     for (const room of seed.rooms ?? []) {
-      const values = {
-        roomCode: room.code,
-        fullName: room.fullName ?? null,
-        buildingId: buildingIdByName.get(nameKey(room.buildingName)) ?? null,
-        category: room.category ?? null,
-        directions: room.directions ?? null,
-      };
-      const existingId = roomIdByCode.get(room.code);
-      if (existingId != null) {
-        await tx.update(roomsTable).set(values).where(eq(roomsTable.id, existingId));
-        bump("rooms", "updated");
+      const norm = normalizeRoomCode(room.code);
+      const matches = roomsByNorm.get(norm) ?? [];
+      if (matches.length > 1) {
+        throw new Error(
+          `Multiple rooms match normalized code "${norm}": ${matches.map((m) => `${m.id}:${m.code}`).join(", ")}`,
+        );
+      }
+      const buildingId = buildingByKey.get(nameKey(room.buildingName))?.id ?? null;
+      const existing = matches[0];
+      if (existing) {
+        const updateValues: Record<string, unknown> = {
+          fullName: room.fullName ?? existing.fullName,
+          buildingId: buildingId ?? existing.buildingId,
+          category: room.category ?? existing.category,
+        };
+        if (room.directions !== undefined) updateValues.directions = room.directions;
+        const changed =
+          (updateValues.fullName ?? null) !== existing.fullName ||
+          (updateValues.buildingId ?? null) !== existing.buildingId ||
+          (updateValues.category ?? null) !== existing.category ||
+          (room.directions !== undefined && room.directions !== existing.directions);
+        if (changed) {
+          await tx
+            .update(roomsTable)
+            .set({ ...updateValues, version: existing.version + 1, updatedAt: new Date().toISOString() })
+            .where(eq(roomsTable.id, existing.id));
+          bump("rooms", "updated");
+        }
+        roomIdBySeedCode.set(room.code, existing.id);
       } else {
         const [inserted] = await tx
           .insert(roomsTable)
-          .values(values)
+          .values({
+            roomCode: room.code,
+            fullName: room.fullName ?? null,
+            buildingId,
+            category: room.category ?? null,
+            directions: room.directions ?? null,
+          })
           .returning({ id: roomsTable.id });
-        roomIdByCode.set(room.code, inserted.id);
+        roomIdBySeedCode.set(room.code, inserted.id);
+        roomsByNorm.set(norm, [
+          {
+            id: inserted.id,
+            code: room.code,
+            fullName: room.fullName ?? null,
+            buildingId,
+            category: room.category ?? null,
+            directions: room.directions ?? null,
+            version: 1,
+          },
+        ]);
         bump("rooms", "inserted");
       }
     }
@@ -315,14 +437,17 @@ try {
     const classes = seed.classes ?? [];
     if (classes.length) {
       const lookup = buildRoomLookup(
-        [...roomIdByCode.entries()].map(([code, id]) => ({ id, code })),
+        [...roomsByNorm.values()].flat().map((r) => ({ id: r.id, code: r.code })),
         [],
       );
       const incomingRows = classes.map((row) => {
         let roomId: number | null = null;
         if (row.roomCode) {
-          const match = matchRoomId(lookup, row.roomCode);
-          if (match) roomId = match.roomId;
+          roomId = roomIdBySeedCode.get(row.roomCode) ?? null;
+          if (roomId == null) {
+            const match = matchRoomId(lookup, row.roomCode);
+            if (match) roomId = match.roomId;
+          }
         }
         return {
           courseCode: row.courseCode,
@@ -367,11 +492,16 @@ try {
         existingByKey,
         incomingRows,
       });
-      for (const { id, row } of updates) {
-        await tx.update(classesTable).set(row).where(eq(classesTable.id, id));
+      if (overwrite) {
+        for (const { id, row } of updates) {
+          await tx.update(classesTable).set(row).where(eq(classesTable.id, id));
+        }
       }
       if (inserts.length > 0) await tx.insert(classesTable).values(inserts);
-      counts.classes = { inserted: summary.inserted, updated: summary.updated };
+      counts.classes = {
+        inserted: summary.inserted,
+        updated: overwrite ? summary.updated : 0,
+      };
       await tx
         .update(termsTable)
         .set({ classesImportedAt: new Date().toISOString() })
@@ -394,6 +524,7 @@ try {
       {
         ok: true,
         dryRun: false,
+        overwrite,
         campus: seed.meta.campus,
         counts,
       },

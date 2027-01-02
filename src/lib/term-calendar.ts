@@ -1,4 +1,5 @@
 import type { Term } from "@lib/types";
+import { milestonesForTerms } from "./academic-milestones";
 
 /**
  * Instructional windows per term (date-only, Asia/Manila). The BulSU fork has
@@ -48,31 +49,7 @@ export function changeOfMatriculationLabel(
 export type ChangeOfMatriculationPeriod = { startsOn: string; endsOn: string };
 
 /**
- * Parsed registrar calendar milestones (the upstream registrar PDFs fed this
- * shape via a PDF extractor). Empty until a BulSU academic calendar source
- * exists.
- */
-const REGISTRAR_CALENDAR_MILESTONES: {
-  termId: number;
-  label: string;
-  startsOn?: string;
-  endsOn?: string;
-}[] = [
-  {
-    termId: 20262,
-    label: "Start of Classes, 2nd Semester AY 2026-2027",
-    startsOn: "2026-11-16",
-  },
-  {
-    termId: 20262,
-    label: "Change of Matriculation, 2nd Semester AY 2026-2027",
-    startsOn: "2026-11-16",
-    endsOn: "2026-11-28",
-  },
-];
-
-/**
- * The registrar's "Change of Enrollment Period" for a term, from the
+ * The registrar's "Change of Enrollment Period" for a term, from the shared
  * calendar milestones. Falls back to term start through the last CE day when
  * only the end is known. Null when neither is on file.
  */
@@ -80,14 +57,10 @@ export function changeOfMatriculationPeriod(
   termId: number | null | undefined,
 ): ChangeOfMatriculationPeriod | null {
   if (termId == null) return null;
-  const milestone = REGISTRAR_CALENDAR_MILESTONES.find(
-    (m) =>
-      m.termId === termId &&
-      /change of (?:matriculation|enrollment)/i.test(m.label) &&
-      m.startsOn &&
-      m.endsOn,
+  const milestone = milestonesForTerms([termId]).find((m) =>
+    /change of (?:matriculation|enrollment)/i.test(m.label),
   );
-  if (milestone?.startsOn && milestone.endsOn) {
+  if (milestone) {
     return { startsOn: milestone.startsOn, endsOn: milestone.endsOn };
   }
   const endsOn = CHANGE_OF_MATRICULATION_ENDS[termId];
