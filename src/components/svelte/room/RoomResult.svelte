@@ -833,6 +833,12 @@
       />
     {/if}
 
+    {#if currentRoom.value.description}
+      <p class="entity-directions__text">
+        {expandCampusAbbreviations(currentRoom.value.description)}
+      </p>
+    {/if}
+
     <section class="entity-directions" aria-label="Directions">
       <div class="entity-directions__segment">
         <p class="entity-directions__label">How to find this room</p>
@@ -923,9 +929,12 @@
     </section>
 
     {#if finalExamsLoading || finalExams.length > 0}
-      <section class="entity-schedule" aria-label="Final exams in this room">
+      <section
+        class="entity-list-section entity-schedule"
+        aria-label="Final exams in this room"
+      >
         <div class="entity-schedule__header">
-          <h3 class="entity-schedule__title">
+          <h3 class="entity-section-heading">
             Final exams in this room
             {#if !finalExamsLoading}
               <span class="entity-schedule__count">({finalExams.length})</span>
@@ -975,7 +984,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    padding: 0.625rem;
+    padding: 0.75rem;
     border: 1px solid var(--theme-amber-border, hsl(35, 80%, 70%));
     border-radius: 0.5rem;
     background-color: var(--theme-amber-soft, hsl(45, 100%, 97%));
@@ -991,13 +1000,13 @@
   .merge-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.375rem;
+    gap: 0.5rem;
   }
 
   .merge-btn {
     border: 1px solid var(--theme-accent-border, #d8b9ba);
     border-radius: 0.375rem;
-    padding: 0.375rem 0.625rem;
+    padding: 0.5rem 0.75rem;
     background: var(--theme-surface, white);
     color: var(--theme-accent-text, #7b1113);
     font-size: 0.75rem;
@@ -1027,7 +1036,7 @@
   }
 
   .entity-schedule {
-    gap: 0.375rem;
+    gap: 0.5rem;
   }
 
   .entity-schedule__header {
@@ -1058,7 +1067,7 @@
     line-height: 1.4;
     color: var(--theme-text-2, #71717a);
     background-color: var(--theme-surface-2, #f4f4f5);
-    padding: 0.375rem 0.5rem;
+    padding: 0.5rem 0.75rem;
     border-radius: 0.25rem;
   }
 

@@ -6,8 +6,14 @@ describe("DesktopTopBar", () => {
   test("primary nav ends in the You avatar, with no separate sign-in or wiki", () => {
     render(DesktopTopBar);
     expect(screen.getByRole("navigation", { name: "Primary" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "Map" })).toBeVisible();
+    for (const name of ["Map", "Today", "Planner"]) {
+      expect(screen.getByRole("button", { name })).toBeVisible();
+    }
     expect(screen.getByRole("button", { name: "You" })).toBeVisible();
+    expect(screen.getByRole("link", { name: /GradeSim/i })).toHaveAttribute(
+      "href",
+      "https://gradesim.uplb.tools",
+    );
     // Sign in and the Wiki live inside You, once.
     expect(
       screen.queryByRole("button", { name: /^(sign in|account)$/i }),

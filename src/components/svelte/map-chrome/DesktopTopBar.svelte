@@ -1,20 +1,28 @@
 <script lang="ts">
+  import DesignIcon from "@ui/DesignIcon.svelte";
   import { sidebarStore } from "@lib/store.svelte";
   import AppMenu from "../status-bar/AppMenu.svelte";
+  import { GRADESIM_URL, UPLB_TOOLS_URL } from "@constants/community-links";
   import ThemeSwitch from "../ThemeSwitch.svelte";
 
-  type NavId = "map" | "planner" | "finals";
+  type NavId = "map" | "planner" | "today";
 
   const links: { id: NavId; label: string }[] = [
     { id: "map", label: "Map" },
+    { id: "today", label: "Today" },
     { id: "planner", label: "Planner" },
-    { id: "finals", label: "Final exams" },
   ];
 
   const hostTabs = links.map((link) => link.id);
   let menuOpen = $state(false);
   /** The open menu is the one "you are here"; mute the tab under it. */
-  const active = $derived(menuOpen ? null : sidebarStore.panelOpen);
+  const active = $derived(
+    menuOpen
+      ? null
+      : sidebarStore.panelOpen === "friends"
+        ? "planner"
+        : sidebarStore.panelOpen,
+  );
 
   function go(id: NavId) {
     sidebarStore.changeOpened(id);
@@ -23,23 +31,13 @@
 </script>
 
 <header class="desktop-top-bar" aria-label="App navigation">
-  <button
-    type="button"
-    class="desktop-top-bar__brand"
-    aria-label="Room TBA home"
-    onclick={() => go("map")}
-  >
-    <img
-      src="/logo-inverted.png"
-      alt=""
-      width="24"
-      height="24"
-      class="desktop-top-bar__logo"
-      decoding="async"
-    />
-    <span class="desktop-top-bar__title">Room TBA</span>
-  </button>
-
+  <div class="brand">
+    <button type="button" aria-label="Room TBA home" onclick={() => go("map")}>
+      <img src="/ui/room-tba.png" alt="" width="40" height="40" />
+      Room TBA
+    </button>
+    <a href={UPLB_TOOLS_URL} target="_blank" rel="noopener">by UPLB Tools</a>
+  </div>
   <nav class="desktop-top-bar__nav" aria-label="Primary">
     {#each links as link (link.id)}
       <button
@@ -49,9 +47,20 @@
         aria-current={active === link.id ? "page" : undefined}
         onclick={() => go(link.id)}
       >
+        <DesignIcon name={link.id + (active === link.id ? "-filled" : "-line")} size={18} />
         {link.label}
       </button>
     {/each}
+    <a
+      class="desktop-top-bar__gradesim"
+      href={GRADESIM_URL}
+      target="_blank"
+      rel="noopener"
+      title="Open Elbi GradeSim to plan grades and compute GWA"
+    >
+      <DesignIcon name="external" size={18} />
+      <span>GradeSim</span>
+    </a>
     <!-- You: account, sign in and everything that is not a tab (the Wiki
          sits under Help & feedback there), the same sheet the phone opens. -->
     <ThemeSwitch variant="toggle" />
@@ -66,69 +75,31 @@
     flex-shrink: 0;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
-    box-sizing: border-box;
-    width: 100%;
-    height: var(--desktop-top-bar-height, 3.5625rem);
-    padding: 0 clamp(0.75rem, 1.5vw, 1.25rem);
-    background: var(--theme-accent-soft, #f9f6f6);
-    border-bottom: 1px solid var(--theme-accent-border, hsl(5 12% 88%));
+    height: var(--desktop-top-bar-height);
+    padding-inline: clamp(1rem, 1.7vw, 1.5rem);
+    background: var(--theme-page);
+    color: var(--theme-text);
     z-index: 1;
   }
-
-  .desktop-top-bar__brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin: 0;
-    padding: 0;
-    border: none;
-    background: transparent;
-    cursor: pointer;
-    text-align: left;
-  }
-
-  .desktop-top-bar__logo {
-    width: 24px;
-    height: 24px;
-    border-radius: 6px;
-  }
-
-  .desktop-top-bar__title {
-    font-family: "DM Sans", Figtree, system-ui, sans-serif;
-    font-size: clamp(0.95rem, 1.15vw, 1.09rem);
-    font-weight: 700;
-    line-height: 1;
-    color: var(--theme-accent-text, #7e272c);
-  }
-
-  .desktop-top-bar__nav {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 4px;
-    min-width: 0;
-  }
-
-  .desktop-top-bar__link {
-    margin: 0;
-    padding: 0.45rem clamp(0.5rem, 0.9vw, 0.75rem);
-    border: none;
-    border-radius: 10px;
-    background: transparent;
-    color: var(--theme-text, #332529);
-    font: inherit;
-    font-size: clamp(0.8125rem, 0.95vw, 0.875rem);
-    text-decoration: none;
+  .brand { position: relative; padding-left: 3.25rem; }
+  .brand img { position: absolute; left: 0; top: 0; background: white; border-radius: 12px; object-fit: contain; }
+  .brand button { display:block; font-size:1rem; line-height:1.375rem; font-weight:600; cursor:pointer; }
+  .brand a { display:block; font-size:0.75rem; line-height:1rem; color:var(--theme-text-2); }
+  nav, nav button, nav a { display:flex; align-items:center; gap:0.5rem; }
+  nav button, nav a {
+    min-height: 2.5rem;
+    padding-inline: 0.75rem;
+    border-radius: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
     cursor: pointer;
   }
-
-  .desktop-top-bar__link--active {
-    background: var(--theme-accent-soft, #feeaea);
+  .desktop-top-bar__link--active, nav button:hover, nav a:hover {
+    background:var(--theme-accent-soft);
+    color:var(--theme-accent-text);
   }
-
-  .desktop-top-bar__link:hover {
-    background: var(--theme-accent-soft, #feeaea);
+  @media (max-width: 62rem) {
+    nav, nav button, nav a { gap: 0.25rem; }
+    nav button, nav a { padding-inline: 0.45rem; }
   }
 </style>

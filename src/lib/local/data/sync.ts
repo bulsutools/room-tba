@@ -74,6 +74,28 @@ export function updateSyncKeyFromLs(tableName: string, newKey: string) {
   localStorage.setItem("sync-key", JSON.stringify(syncKeys));
 }
 
+/**
+ * Drop cached rows the server no longer has. Syncs upsert, so a merged
+ * building or a deleted pin stayed in PGlite and came back on the next boot
+ * that read the cache. Callers only pass rows that came from the network,
+ * which the screen trusts even when empty, so the cache does too.
+ */
+async function pruneMissingRows(
+  tableName: string,
+  remoteRows: { id: number }[],
+): Promise<void> {
+  try {
+    const localDB = await getDB();
+    await localDB.waitReady;
+    await localDB.query(
+      `DELETE FROM "${tableName}" WHERE NOT (id = ANY($1::int[]));`,
+      [remoteRows.map((row) => row.id)],
+    );
+  } catch (e) {
+    console.error(e);
+  }
+}
+
 export async function syncBuildings(
   checker: TableSyncInfo,
   remoteBuildings: BuildingData[],
@@ -126,6 +148,7 @@ export async function syncBuildings(
       console.error(e);
     }
   }
+  await pruneMissingRows("buildings", remoteBuildings);
   if (trustedRemote) {
     updateSyncKeyFromLs("buildings", checker.newKey ?? "");
   }
@@ -175,6 +198,7 @@ export async function syncColleges(
     }
   }
 
+  await pruneMissingRows("colleges", remoteColleges);
   if (trustedRemote) {
     updateSyncKeyFromLs("colleges", checker.newKey ?? "");
   }
@@ -225,6 +249,7 @@ export async function syncDivisions(
       console.error(e);
     }
   }
+  await pruneMissingRows("divisions", remoteDivisions);
   if (trustedRemote) {
     updateSyncKeyFromLs("divisions", checker.newKey ?? "");
   }
@@ -300,6 +325,7 @@ export async function syncDorms(
       console.error(e);
     }
   }
+  await pruneMissingRows("dorms", remoteDorms);
   if (trustedRemote) {
     updateSyncKeyFromLs("dorms", checker.newKey ?? "");
   }
@@ -366,6 +392,7 @@ export async function syncOrganizations(
       console.error(e);
     }
   }
+  await pruneMissingRows("organizations", remoteOrgs);
   if (trustedRemote) {
     updateSyncKeyFromLs("organizations", checker.newKey ?? "");
   }
@@ -420,6 +447,7 @@ export async function syncPlaces(
       console.error(e);
     }
   }
+  await pruneMissingRows("places", remotePlaces);
   if (trustedRemote) {
     updateSyncKeyFromLs("places", checker.newKey ?? "");
   }
@@ -725,6 +753,7 @@ export async function getLocalBuildingRooms(id: number) {
     r.id,
     r.room_code AS code,
     r.full_name AS "fullName",
+    r.description,
     r.directions AS directions,
     json_build_object('name',b.building_name, 'lat', b.lat, 'lon', b.lon, 'directions', b.directions ) as building,
     c.college_name as "collegeName",
@@ -762,19 +791,37 @@ function roomsSyncKeyMatches(remoteSyncKey: string | null): boolean {
   );
 }
 
-export async function checkLocalBuildingRoom(id: number) {
+async function resetRoomsSyncStatus() {
   try {
-    const remoteSyncKey = await getSyncKey("rooms");
+    const localDB = await getDB();
+    await localDB.waitReady;
+    await localDB.exec(`
+      UPDATE buildings SET rooms_fetched = false;
+      UPDATE colleges SET rooms_fetched = false;
+      UPDATE divisions SET rooms_fetched = false;
+    `);
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+export async function checkLocalBuildingRoom(
+  id: number,
+  remoteSyncKey?: string | null,
+) {
+  try {
+    const resolvedKey =
+      remoteSyncKey === undefined ? await getSyncKey("rooms") : remoteSyncKey;
     const buildingSyncStatus = await localBuildingSyncStatus(id);
     const roomsFetched = !!buildingSyncStatus?.roomsFetched;
 
     // Offline / sync endpoint unreachable: trust the local cache if present
     // instead of wiping rooms_fetched and forcing a network-only refetch (#169).
-    if (remoteSyncKey === null) return roomsFetched;
+    if (resolvedKey === null) return roomsFetched;
 
     // Online and the rooms sync key changed: local rooms are stale, refetch.
-    if (!roomsSyncKeyMatches(remoteSyncKey)) {
-      await resetBuildingsSyncStatus();
+    if (!roomsSyncKeyMatches(resolvedKey)) {
+      await resetRoomsSyncStatus();
       return false;
     }
 
@@ -802,8 +849,8 @@ export async function upsertLocalRoom(room: RoomData): Promise<void> {
     await localDB.waitReady;
     await localDB.query(
       `
-            INSERT INTO rooms (id, room_code, directions, building_id, college_id, division_id, image_url, version, updated_at, category, full_name)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+            INSERT INTO rooms (id, room_code, directions, building_id, college_id, division_id, image_url, version, updated_at, category, full_name, description)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
             ON CONFLICT (id) DO UPDATE SET
             room_code = EXCLUDED.room_code,
             directions = EXCLUDED.directions,
@@ -814,7 +861,8 @@ export async function upsertLocalRoom(room: RoomData): Promise<void> {
             version = EXCLUDED.version,
             updated_at = EXCLUDED.updated_at,
             category = EXCLUDED.category,
-            full_name = EXCLUDED.full_name;
+            full_name = EXCLUDED.full_name,
+            description = EXCLUDED.description;
             `,
       [
         room.id,
@@ -828,6 +876,7 @@ export async function upsertLocalRoom(room: RoomData): Promise<void> {
         room.updatedAt,
         room.category ?? null,
         room.fullName ?? null,
+        room.description ?? null,
       ],
     );
   } catch (e) {
@@ -840,6 +889,7 @@ export async function syncBuildingRooms(
   validSync: boolean,
   id: number,
   rooms: RoomData[],
+  roomsKey?: string | null,
 ) {
   if (validSync) return;
   // Offline/failed fetch returns no rooms — keep the existing cache and the
@@ -850,8 +900,8 @@ export async function syncBuildingRooms(
     try {
       await localDB.query(
         `
-            INSERT INTO rooms (id, room_code, directions, building_id, college_id, division_id, image_url, version, updated_at, category, full_name)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+            INSERT INTO rooms (id, room_code, directions, building_id, college_id, division_id, image_url, version, updated_at, category, full_name, description)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
             ON CONFLICT (id) DO UPDATE SET
             id = EXCLUDED.id,
             room_code = EXCLUDED.room_code,
@@ -863,7 +913,8 @@ export async function syncBuildingRooms(
             version = EXCLUDED.version,
             updated_at = EXCLUDED.updated_at,
             category = EXCLUDED.category,
-            full_name = EXCLUDED.full_name;
+            full_name = EXCLUDED.full_name,
+            description = EXCLUDED.description;
             `,
         [
           room.id,
@@ -877,16 +928,27 @@ export async function syncBuildingRooms(
           room.updatedAt,
           room.category ?? null,
           room.fullName ?? null,
+          room.description ?? null,
         ],
       );
     } catch (e) {
       console.error(e);
     }
   }
+  // A merged room keeps its old row otherwise, and offline search finds it.
+  try {
+    await localDB.query(
+      "DELETE FROM rooms WHERE building_id = $1 AND NOT (id = ANY($2::int[]));",
+      [id, rooms.map((room) => room.id)],
+    );
+  } catch (e) {
+    console.error(e);
+  }
   await localDB.query(
     "UPDATE buildings SET rooms_fetched = true WHERE id = $1",
     [id],
   );
+  if (roomsKey) updateSyncKeyFromLs("rooms", roomsKey);
 }
 
 export async function resetCollegesSyncStatus() {
@@ -927,6 +989,7 @@ export async function getLocalCollegeRooms(id: number) {
     r.id,
     r.room_code AS code,
     r.full_name AS "fullName",
+    r.description,
     r.directions AS directions,
     json_build_object('name',b.building_name, 'lat', b.lat, 'lon', b.lon, 'directions', b.directions ) as building,
     c.college_name as "collegeName",
@@ -950,17 +1013,21 @@ export async function getLocalCollegeRooms(id: number) {
   }
 }
 
-export async function checkLocalCollegeRoom(id: number) {
+export async function checkLocalCollegeRoom(
+  id: number,
+  remoteSyncKey?: string | null,
+) {
   try {
-    const remoteSyncKey = await getSyncKey("rooms");
+    const resolvedKey =
+      remoteSyncKey === undefined ? await getSyncKey("rooms") : remoteSyncKey;
     const collegeSyncStatus = await localCollegeSyncStatus(id);
     const roomsFetched = !!collegeSyncStatus?.roomsFetched;
 
     // Offline: trust local cache instead of wiping it (#169).
-    if (remoteSyncKey === null) return roomsFetched;
+    if (resolvedKey === null) return roomsFetched;
 
-    if (!roomsSyncKeyMatches(remoteSyncKey)) {
-      await resetCollegesSyncStatus();
+    if (!roomsSyncKeyMatches(resolvedKey)) {
+      await resetRoomsSyncStatus();
       return false;
     }
 
@@ -975,6 +1042,7 @@ export async function syncCollegeRooms(
   validSync: boolean,
   id: number,
   rooms: RoomData[],
+  roomsKey?: string | null,
 ) {
   if (validSync) return;
   if (!rooms || rooms.length === 0) return;
@@ -983,8 +1051,8 @@ export async function syncCollegeRooms(
     try {
       await localDB.query(
         `
-            INSERT INTO rooms (id, room_code, directions, building_id, college_id, division_id, image_url, version, updated_at, category, full_name)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+            INSERT INTO rooms (id, room_code, directions, building_id, college_id, division_id, image_url, version, updated_at, category, full_name, description)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
             ON CONFLICT (id) DO UPDATE SET
             id = EXCLUDED.id,
             room_code = EXCLUDED.room_code,
@@ -996,7 +1064,8 @@ export async function syncCollegeRooms(
             version = EXCLUDED.version,
             updated_at = EXCLUDED.updated_at,
             category = EXCLUDED.category,
-            full_name = EXCLUDED.full_name;
+            full_name = EXCLUDED.full_name,
+            description = EXCLUDED.description;
             `,
         [
           room.id,
@@ -1010,6 +1079,7 @@ export async function syncCollegeRooms(
           room.updatedAt,
           room.category ?? null,
           room.fullName ?? null,
+          room.description ?? null,
         ],
       );
     } catch (e) {
@@ -1020,6 +1090,7 @@ export async function syncCollegeRooms(
     "UPDATE colleges SET rooms_fetched = true WHERE id = $1",
     [id],
   );
+  if (roomsKey) updateSyncKeyFromLs("rooms", roomsKey);
 }
 
 export async function resetDivisionsSyncStatus() {
@@ -1060,6 +1131,7 @@ export async function getLocalDivisionRooms(id: number) {
     r.id,
     r.room_code AS code,
     r.full_name AS "fullName",
+    r.description,
     r.directions AS directions,
     json_build_object('name',b.building_name, 'lat', b.lat, 'lon', b.lon, 'directions', b.directions ) as building,
     c.college_name as "collegeName",
@@ -1083,17 +1155,21 @@ export async function getLocalDivisionRooms(id: number) {
   }
 }
 
-export async function checkLocalDivisionRoom(id: number) {
+export async function checkLocalDivisionRoom(
+  id: number,
+  remoteSyncKey?: string | null,
+) {
   try {
-    const remoteSyncKey = await getSyncKey("rooms");
+    const resolvedKey =
+      remoteSyncKey === undefined ? await getSyncKey("rooms") : remoteSyncKey;
     const divisionSyncStatus = await localDivisionSyncStatus(id);
     const roomsFetched = !!divisionSyncStatus?.roomsFetched;
 
     // Offline: trust local cache instead of wiping it (#169).
-    if (remoteSyncKey === null) return roomsFetched;
+    if (resolvedKey === null) return roomsFetched;
 
-    if (!roomsSyncKeyMatches(remoteSyncKey)) {
-      await resetDivisionsSyncStatus();
+    if (!roomsSyncKeyMatches(resolvedKey)) {
+      await resetRoomsSyncStatus();
       return false;
     }
 
@@ -1108,6 +1184,7 @@ export async function syncDivisionRooms(
   validSync: boolean,
   id: number,
   rooms: RoomData[],
+  roomsKey?: string | null,
 ) {
   if (validSync) return;
   if (!rooms || rooms.length === 0) return;
@@ -1116,8 +1193,8 @@ export async function syncDivisionRooms(
     try {
       await localDB.query(
         `
-            INSERT INTO rooms (id, room_code, directions, building_id, college_id, division_id, image_url, version, updated_at, category, full_name)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+            INSERT INTO rooms (id, room_code, directions, building_id, college_id, division_id, image_url, version, updated_at, category, full_name, description)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
             ON CONFLICT (id) DO UPDATE SET
             id = EXCLUDED.id,
             room_code = EXCLUDED.room_code,
@@ -1129,7 +1206,8 @@ export async function syncDivisionRooms(
             version = EXCLUDED.version,
             updated_at = EXCLUDED.updated_at,
             category = EXCLUDED.category,
-            full_name = EXCLUDED.full_name;
+            full_name = EXCLUDED.full_name,
+            description = EXCLUDED.description;
             `,
         [
           room.id,
@@ -1143,6 +1221,7 @@ export async function syncDivisionRooms(
           room.updatedAt,
           room.category ?? null,
           room.fullName ?? null,
+          room.description ?? null,
         ],
       );
     } catch (e) {
@@ -1153,6 +1232,7 @@ export async function syncDivisionRooms(
     "UPDATE divisions SET rooms_fetched = true WHERE id = $1",
     [id],
   );
+  if (roomsKey) updateSyncKeyFromLs("rooms", roomsKey);
 }
 
 /** Refresh the local alias cache from the server when online (#155 follow-up). */

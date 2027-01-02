@@ -1,11 +1,11 @@
 import academicCalendar2024 from "../../data/academic-calendar-2024-2025.json";
+import academicCalendar2025 from "../../data/academic-calendar-2025-2026.json";
 import academicCalendar2026 from "../../data/academic-calendar-2026-2027.json";
 import type { Term } from "@lib/types";
 
-/** Hand-kept instructional windows (date-only, Asia/Manila) for AYs whose
- *  registrar calendar PDF has no text layer (2025-2026) or only OCR garbage
- *  (2023-2024). Finals windows verified against the finals-schedule PDFs in
- *  data/registrar/. */
+/** Hand-kept instructional windows (date-only, Asia/Manila) for AY 2023-2024,
+ *  whose registrar calendar PDF has only OCR garbage. Finals windows verified
+ *  against the finals-schedule PDFs in data/registrar/. */
 export const TERM_CALENDAR_WINDOWS: Record<
   number,
   {
@@ -29,20 +29,6 @@ export const TERM_CALENDAR_WINDOWS: Record<
     finalsStartsOn: "2024-06-03",
     finalsEndsOn: "2024-06-10",
   },
-  // CRS 1252 — 2nd semester (Jan–May)
-  1252: {
-    startsOn: "2026-01-19",
-    endsOn: "2026-05-31",
-    finalsStartsOn: "2026-05-15",
-    finalsEndsOn: "2026-05-22",
-  },
-  // CRS 1253 — midyear (Jun–Jul)
-  1253: {
-    startsOn: "2026-06-08",
-    endsOn: "2026-07-26",
-    finalsStartsOn: "2026-07-21",
-    finalsEndsOn: "2026-07-25",
-  },
 };
 
 /**
@@ -51,11 +37,14 @@ export const TERM_CALENDAR_WINDOWS: Record<
  */
 export const CHANGE_OF_MATRICULATION_ENDS: Record<number, string> = {};
 
-// AYs with a machine-readable registrar calendar PDF come straight from
-// scripts/extract-academic-calendar-pdf.ts output. AY 2025-2026 is missing
-// here on purpose: its PDF is an image-only scan with no text layer, so its
-// windows stay in the hand-kept constants above and it has no milestones.
-for (const calendar of [academicCalendar2024, academicCalendar2026]) {
+// Registrar calendars from scripts/extract-academic-calendar-pdf.ts. AY
+// 2025-2026's PDF is an image-only scan, so its JSON was transcribed by hand
+// and checked against the PDF's printed weekdays.
+for (const calendar of [
+  academicCalendar2024,
+  academicCalendar2025,
+  academicCalendar2026,
+]) {
   for (const [termId, window] of Object.entries(calendar.terms)) {
     TERM_CALENDAR_WINDOWS[Number(termId)] = {
       startsOn: window.startsOn,
@@ -75,8 +64,7 @@ export function changeOfMatriculationLabel(
 ): string | null {
   const iso = termId == null ? undefined : CHANGE_OF_MATRICULATION_ENDS[termId];
   if (!iso) return null;
-  const [year, month, day] = iso.split("-").map(Number);
-  return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString("en-PH", {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-PH", {
     month: "long",
     day: "numeric",
     year: "numeric",
@@ -90,13 +78,17 @@ export type ChangeOfMatriculationPeriod = { startsOn: string; endsOn: string };
 /**
  * The registrar's "Change of Matriculation Period" for a term, from the
  * calendar milestones. Falls back to term start through the last COM day when
- * only the end is known. Null when neither is on file (AY 2025-2026).
+ * only the end is known. Null when neither is on file.
  */
 export function changeOfMatriculationPeriod(
   termId: number | null | undefined,
 ): ChangeOfMatriculationPeriod | null {
   if (termId == null) return null;
-  for (const calendar of [academicCalendar2024, academicCalendar2026]) {
+  for (const calendar of [
+    academicCalendar2024,
+    academicCalendar2025,
+    academicCalendar2026,
+  ]) {
     const milestone = (
       calendar.milestones as {
         termId: number;
@@ -122,10 +114,7 @@ export function changeOfMatriculationPeriod(
 
 /** "Aug 3–7, 2026", "Jan 30 – Feb 3, 2027", "Dec 28, 2026 – Jan 2, 2027". */
 export function formatDateRange(startsOn: string, endsOn: string): string {
-  const parse = (iso: string) => {
-    const [year, month, day] = iso.split("-").map(Number);
-    return new Date(Date.UTC(year, month - 1, day));
-  };
+  const parse = (iso: string) => new Date(`${iso}T00:00:00Z`);
   const start = parse(startsOn);
   const end = parse(endsOn);
   const fmt = (date: Date, options: Intl.DateTimeFormatOptions) =>
@@ -206,13 +195,35 @@ export function resolveDefaultTermFromList<T extends TermPick>(
     return pickTermWithClasses(terms) ?? calendarTerm;
   }
 
+  const flagged = terms.find((term) => term.isDefault && term.isActive);
+  // A migration can flag a term before the first import. Only skip a
+  // known-empty default when another active term actually has offerings.
+  if (flagged && flagged.classCount !== 0) return flagged;
   return (
-    terms.find((term) => term.isDefault && term.isActive) ??
     pickTermWithClasses(terms) ??
+    flagged ??
     terms.find((term) => term.isActive) ??
     terms[0] ??
     null
   );
+}
+
+/** Planner default: the newest active term with imported classes when it's
+ *  newer than the visitor default. CRS ids are chronological. */
+export function resolvePlannerDefaultTerm<T extends TermPick>(
+  terms: T[],
+  date = new Date(),
+): T | null {
+  const visitorDefault = resolveDefaultTermFromList(terms, date);
+  const upcoming = terms
+    .filter(
+      (term) =>
+        term.isActive && term.classesImportedAt && term.classCount !== 0,
+    )
+    .sort((a, b) => b.id - a.id)[0];
+  if (!upcoming) return visitorDefault;
+  if (!visitorDefault || upcoming.id > visitorDefault.id) return upcoming;
+  return visitorDefault;
 }
 
 type TermPick = Term & { classCount?: number };
@@ -254,7 +265,12 @@ export function resolveInitialTermId(
     options.storedId !== null
       ? terms.find((term) => term.id === options.storedId)
       : undefined;
-  const storedValid = storedTerm !== undefined;
+  // Don't strand returning users on a retired catalog (e.g. the sample
+  // campus) once active offerings exist. Explicit links still win above.
+  const storedValid =
+    storedTerm !== undefined &&
+    ((storedTerm.isActive && storedTerm.classCount !== 0) ||
+      !pickTermWithClasses(terms));
 
   if (calendarDefault) {
     if (!storedValid || !isStoredTermUsable(storedTerm)) {
@@ -291,8 +307,7 @@ export function formatTermDateRange(term: Pick<Term, "startsOn" | "endsOn">) {
 
 /** "Oct 28" for a date-only key, rendered in the campus calendar's own zone. */
 export function formatShortDate(isoDate: string) {
-  const [year, month, day] = isoDate.split("-").map(Number);
-  const date = new Date(Date.UTC(year, month - 1, day));
+  const date = new Date(`${isoDate}T00:00:00Z`);
   return date.toLocaleDateString("en-PH", {
     month: "short",
     day: "numeric",

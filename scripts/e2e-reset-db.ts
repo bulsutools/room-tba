@@ -98,6 +98,7 @@ const E2E_MIGRATION_FILES = [
   "0063_admin_audit_log.sql",
   "0064_staff_security_and_invites.sql",
   "0065_notification_prefs_and_access_requests.sql",
+  "0067_add_planner_groups.sql",
 ] as const;
 
 /**
@@ -263,6 +264,8 @@ async function main() {
         admin_user_auth,
         announcements,
         sponsor_impressions,
+        planner_group_members,
+        planner_groups,
         planner_plans,
         editor_history,
         contributions,
@@ -411,9 +414,9 @@ async function main() {
       [roomId, E2E_FIXTURES.termId],
     );
 
-    // Room TBA section (#846): no room, uncurated acad_org, so the probable-
-    // location hint resolves via course history (section AB above meets in
-    // the seeded building).
+    // Room TBA section (#846): no room, uncurated acad_org. Section AB above
+    // is the same course and type in E2E-101, so the hint is the sibling-room
+    // guess (e2e/browse/probable-location.spec.ts).
     await client.query(
       `INSERT INTO classes (course_code, section, type, schedule, room_id, course_title, term_id, acad_group, acad_org, version)
        VALUES ('E2E 101', 'C', 'LEC', ARRAY['TTh 10:00AM-11:00AM'], NULL, 'E2E Course', $1, 'E2E', 'LBE2E', 1)`,

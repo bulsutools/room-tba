@@ -408,6 +408,7 @@ export const roomsTable = pgTable(
     roomCode: text("room_code").notNull(),
     /** Unabbreviated readable name, e.g. "DSDS Main Lecture Hall" (#875). */
     fullName: text("full_name"),
+    description: text(),
     directions: text(),
     buildingId: integer("building_id"),
     collegeId: integer("college_id"),
@@ -665,6 +666,46 @@ export const plannerPlansTable = pgTable("planner_plans", {
   data: jsonb().notNull(),
   updatedAt: timestamp("updated_at", { mode: "string" }).defaultNow().notNull(),
 });
+
+/** A set of friends comparing schedules for one term. `code` is the link. */
+export const plannerGroupsTable = pgTable("planner_groups", {
+  id: integer().primaryKey().generatedByDefaultAsIdentity(),
+  code: text().notNull().unique(),
+  termId: integer("term_id")
+    .notNull()
+    .references(() => termsTable.id),
+  name: varchar({ length: 40 }).notNull(),
+  createdAt: timestamp("created_at", { mode: "string" }).defaultNow().notNull(),
+  expiresAt: timestamp("expires_at", { mode: "string" }).notNull(),
+});
+
+/** One person's schedule in a group. `refs` holds [courseCode, section, type] triples. */
+export const plannerGroupMembersTable = pgTable(
+  "planner_group_members",
+  {
+    id: integer().primaryKey().generatedByDefaultAsIdentity(),
+    groupId: integer("group_id")
+      .notNull()
+      .references(() => plannerGroupsTable.id, { onDelete: "cascade" }),
+    userId: integer("user_id").references(() => adminUsersTable.id, {
+      onDelete: "cascade",
+    }),
+    secretHash: text("secret_hash").notNull(),
+    name: varchar({ length: 30 }).notNull(),
+    isOwner: boolean("is_owner").default(false).notNull(),
+    showClasses: boolean("show_classes").default(false).notNull(),
+    refs: jsonb().$type<[string, string, string][]>().default([]).notNull(),
+    changedAt: timestamp("changed_at", { mode: "string" }),
+    changed: varchar({ length: 60 }),
+    updatedAt: timestamp("updated_at", { mode: "string" })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("planner_group_members_group_idx").on(table.groupId),
+    index("planner_group_members_user_idx").on(table.userId),
+  ],
+);
 
 export const eventsTable = pgTable(
   "events",

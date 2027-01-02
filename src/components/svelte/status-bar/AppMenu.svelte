@@ -1,4 +1,5 @@
 <script lang="ts">
+  import DesignIcon from "@ui/DesignIcon.svelte";
   import UserRound from "@lucide/svelte/icons/user-round";
   import LogOut from "@lucide/svelte/icons/log-out";
   import SettingsIcon from "@lucide/svelte/icons/settings";
@@ -23,6 +24,7 @@
   import Trophy from "@lucide/svelte/icons/trophy";
   import PencilLine from "@lucide/svelte/icons/pencil-line";
   import Globe from "@lucide/svelte/icons/globe";
+  import GraduationCap from "@lucide/svelte/icons/graduation-cap";
   import Info from "@lucide/svelte/icons/info";
   import Shield from "@lucide/svelte/icons/shield";
   import Scale from "@lucide/svelte/icons/scale";
@@ -33,6 +35,7 @@
   import { APP_VERSION_LABEL } from "@constants/version";
   import {
     DISCORD_URL,
+    GRADESIM_URL,
     MESSENGER_CONTRIBUTE_TARGET,
     UPLB_TOOLS_URL,
   } from "@constants/community-links";
@@ -51,12 +54,15 @@
   import {
     adminAuthStore,
     announcementsStore,
+    editorChromeStore,
     mapToolsStore,
     modalStore,
     proposalsStore,
     sidebarStore,
+    syncToastStore,
     toastStore,
   } from "@lib/store.svelte";
+  import { campusSyncedLabel } from "@lib/local/data/stale-check";
   import { campusTransit } from "../../../campus.config";
   import PWAInstallPrompt from "@ui/PWAInstallPrompt.svelte";
   import ModalHeader from "@ui/modal/ModalHeader.svelte";
@@ -104,6 +110,15 @@
     hostTabs = [],
     variant = "tab",
   }: Props = $props();
+
+  // Read when the sheet opens, so "5 min ago" is current each time.
+  let openedAt = $state(Date.now());
+  $effect(() => {
+    if (open) openedAt = Date.now();
+  });
+  const campusSynced = $derived(
+    `Campus data ${campusSyncedLabel(syncToastStore.campusSyncedAt, openedAt).toLowerCase()}`,
+  );
 
   const reducedMotion = new MediaQuery("(prefers-reduced-motion: reduce)");
 
@@ -311,7 +326,7 @@
       <Avatar name={displayName} size={variant === "avatar" ? 32 : 24} />
     {:else}
       <span class="app-menu__trigger-icon" aria-hidden="true">
-        <UserRound size={variant === "avatar" ? 20 : 24} aria-hidden="true" />
+        <DesignIcon name={open ? "you-filled" : "you-line"} />
       </span>
     {/if}
     {#if variant === "tab"}
@@ -390,16 +405,21 @@
                 onclick={then(() => void onSignOut())}
               />
             {:else}
-              <SettingsRow
-                icon={UserRound}
-                label="Sign in"
-                supporting="Keep plans on every device and get credit for edits"
-                onclick={then(handleAccount)}
-              />
+              <div class="account-prompt">
+                <UserRound size={20} aria-hidden="true" />
+                <div><strong>You are not signed in</strong><p>Sign in to keep your plan on every device.</p></div>
+                <button type="button" onclick={then(handleAccount)}>Sign in</button>
+              </div>
             {/if}
           </section>
 
           <section class="app-menu__group" aria-label="Your things">
+            <h3>Yours</h3>
+            <SettingsRow
+              icon={PencilLine}
+              label="Add something to the map"
+              onclick={then(() => editorChromeStore.openAdditionModal())}
+            />
             <SettingsRow
               icon={Star}
               label="Saved and recently viewed"
@@ -409,6 +429,7 @@
             <SettingsRow
               icon={CloudDownload}
               label="Offline maps & storage"
+              supporting={campusSynced}
               chevron
               onclick={() => void pushScreen("storage")}
             />
@@ -467,6 +488,25 @@
               label="Campus data coverage"
               onclick={then(() => modalStore.openModal("coverage"))}
             />
+          </SettingsSection>
+
+          <SettingsSection variant="list" title="UPLB Tools">
+            <SettingsRow
+              icon={GraduationCap}
+              label="GradeSim"
+              supporting="Plan grades and compute GWA"
+              href={GRADESIM_URL}
+              external
+            />
+            <SettingsRow
+              icon={Globe}
+              label="UPLB Tools"
+              supporting="More student apps for UPLB"
+              href={UPLB_TOOLS_URL}
+              external
+            >
+              {#snippet leading()}<img src="/uplb-tools.png" alt="" width="24" height="28" />{/snippet}
+            </SettingsRow>
           </SettingsSection>
 
           <section class="app-menu__group" aria-label="Settings">
@@ -529,12 +569,6 @@
               href={DISCORD_URL}
               external
             />
-            <SettingsRow
-              icon={Globe}
-              label="UPLB Tools"
-              href={UPLB_TOOLS_URL}
-              external
-            />
           </SettingsSection>
 
           <SettingsSection variant="list" title="About">
@@ -542,6 +576,7 @@
             <SettingsRow
               icon={FileText}
               label="What's new"
+              value={syncToastStore.needRefresh ? "Update ready" : undefined}
               onclick={then(() => modalStore.openModal("changelog"))}
             />
             <SettingsRow
@@ -631,13 +666,13 @@
   .app-menu__scrim {
     position: fixed;
     inset: 0;
-    z-index: var(--z-chrome-popover, 17);
+    z-index: calc(var(--z-staging-banner, 20) + 1);
     background: hsla(0, 0%, 0%, 0.32);
   }
 
   .app-menu__panel {
     position: fixed;
-    z-index: var(--z-chrome-popover, 17);
+    z-index: calc(var(--z-staging-banner, 20) + 1);
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
@@ -689,7 +724,7 @@
   .app-menu__group {
     display: flex;
     flex-direction: column;
-    padding: 0.25rem 0;
+    padding: 0.5rem 0;
   }
 
   .app-menu__appearance {
@@ -705,7 +740,7 @@
   .app-menu__appearance-label {
     display: inline-flex;
     align-items: center;
-    gap: 1rem;
+    gap: 0.75rem;
     font-size: 1rem;
     color: var(--theme-text, hsl(5 20% 18%));
   }
@@ -733,7 +768,7 @@
     display: flex;
     align-items: center;
     min-height: 0;
-    padding: 0.5rem 1rem 1rem;
+    padding: 0.75rem 1rem 1rem;
     font-size: 0.875rem;
     color: var(--theme-text-2, hsl(0, 0%, 40%));
   }
@@ -752,4 +787,15 @@
     font-weight: 500;
     color: inherit;
   }
+
+  .app-menu__panel, .app-menu__scroll { background:var(--theme-page); color:var(--theme-text); }
+  .account-prompt {
+    display:grid; grid-template-columns:auto 1fr; gap:1rem; align-items:center;
+    background:var(--theme-surface); margin-inline:1rem; padding:1.25rem;
+    border-radius:1.5rem; box-shadow:var(--shadow-card);
+  }
+  .account-prompt p { font-size:0.875rem; color:var(--theme-text-2); }
+  .account-prompt button { display:flex; justify-content:center; align-items:center; grid-column:1/-1; background:var(--theme-accent-fill); color:white; border-radius:1rem; min-height:2.75rem; font-size:0.875rem; font-weight:600; cursor:pointer; }
+  .app-menu__group h3 { padding:0.5rem 1rem; font-size:1rem; font-weight:600; }
+
 </style>

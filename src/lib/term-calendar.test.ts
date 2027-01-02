@@ -7,10 +7,15 @@ import {
   isDateWithinTerm,
   isFinalsWeek,
   resolveActiveTermByDate,
+  resolveDefaultTermFromList,
   resolveInitialTermId,
+  resolvePlannerDefaultTerm,
   TERM_CALENDAR_WINDOWS,
 } from "./term-calendar";
 import type { Term } from "./types";
+
+// AY 2023-2024 midyear has no registrar calendar data or hand-kept window.
+const UNDATED_TERM_ID = 1233;
 
 function term(id: number, overrides: Partial<Term> = {}): Term {
   const window = TERM_CALENDAR_WINDOWS[id];
@@ -33,6 +38,52 @@ function term(id: number, overrides: Partial<Term> = {}): Term {
 }
 
 describe("term-calendar", () => {
+  it("retires saved sample terms without breaking explicit plan links", () => {
+    const terms = [
+      { ...term(102, { isActive: false }), classCount: 6 },
+      { ...term(1252), classCount: 12656 },
+      { ...term(1262, { isDefault: true }), classCount: 13339 },
+    ];
+    const options = {
+      fromUrl: null,
+      storedId: 102,
+      date: new Date("2027-01-01T12:00:00+08:00"),
+    };
+    expect(resolveInitialTermId(terms, options)).toBe(1262);
+    expect(resolveInitialTermId(terms, { ...options, storedId: 1252 })).toBe(
+      1252,
+    );
+    expect(resolveInitialTermId(terms, { ...options, fromUrl: 102 })).toBe(102);
+  });
+
+  it("skips empty defaults and stale imports between terms but honors explicit links", () => {
+    const date = new Date("2026-12-31T12:00:00+08:00");
+    const empty = {
+      ...term(1253, { classesImportedAt: "2026-06-01" }),
+      classCount: 0,
+    };
+    const terms = [
+      empty,
+      { ...term(101), classCount: 9 },
+      { ...term(102), classCount: 6 },
+    ];
+    expect(resolveDefaultTermFromList(terms, date)?.id).toBe(102);
+    expect(resolvePlannerDefaultTerm(terms, date)?.id).toBe(102);
+    expect(
+      resolveInitialTermId(terms, { fromUrl: null, storedId: 1253, date }),
+    ).toBe(102);
+    expect(
+      resolveInitialTermId(terms, { fromUrl: 1253, storedId: null, date }),
+    ).toBe(1253);
+    expect(resolveDefaultTermFromList([empty], date)?.id).toBe(1253);
+    expect(
+      resolveDefaultTermFromList(
+        [{ ...empty, classCount: 2 }, ...terms.slice(1)],
+        date,
+      )?.id,
+    ).toBe(1253);
+  });
+
   it("detects midyear from Manila calendar date", () => {
     const midyear = term(1253);
     expect(
@@ -67,14 +118,14 @@ describe("term-calendar", () => {
     const terms = [
       { ...term(1252), classCount: 4351 },
       { ...term(1253), classCount: 200 },
-      { ...term(1251), classCount: 0 },
+      { ...term(UNDATED_TERM_ID), classCount: 0 },
     ];
     const midyearDay = new Date("2026-06-29T08:00:00+08:00");
 
     expect(
       resolveInitialTermId(terms, {
         fromUrl: null,
-        storedId: 1251,
+        storedId: UNDATED_TERM_ID,
         date: midyearDay,
       }),
     ).toBe(1253);
@@ -98,6 +149,52 @@ describe("term-calendar", () => {
   });
 });
 
+describe("resolvePlannerDefaultTerm", () => {
+  const finalsWeek = new Date("2026-12-03T09:00:00+08:00");
+  const firstSem = term(1261, {
+    startsOn: "2026-08-17",
+    endsOn: "2026-12-06",
+    isDefault: true,
+    classesImportedAt: "2026-08-01T00:00:00",
+  });
+  const secondSem = term(1262, {
+    startsOn: null,
+    endsOn: null,
+    sortOrder: 0,
+    classesImportedAt: "2026-12-03T00:00:00",
+  });
+
+  it("picks a newer term with imported classes over the default", () => {
+    expect(
+      resolvePlannerDefaultTerm([firstSem, secondSem], finalsWeek)?.id,
+    ).toBe(1262);
+  });
+
+  it("ignores newer terms with no import or marked inactive", () => {
+    expect(
+      resolvePlannerDefaultTerm(
+        [firstSem, { ...secondSem, classesImportedAt: null }],
+        finalsWeek,
+      )?.id,
+    ).toBe(1261);
+    expect(
+      resolvePlannerDefaultTerm(
+        [firstSem, { ...secondSem, isActive: false }],
+        finalsWeek,
+      )?.id,
+    ).toBe(1261);
+  });
+
+  it("never goes back to an older imported term", () => {
+    expect(
+      resolvePlannerDefaultTerm(
+        [term(1252, { classesImportedAt: "2026-01-01T00:00:00" }), firstSem],
+        finalsWeek,
+      )?.id,
+    ).toBe(1261);
+  });
+});
+
 describe("isFinalsWeek", () => {
   it("detects 2nd sem finals window in Manila", () => {
     // Registrar finals-schedule PDF: 15–22 May 2026.
@@ -116,6 +213,17 @@ describe("isFinalsWeek", () => {
       finalsStartsOn: "2024-12-14",
       finalsEndsOn: "2024-12-20",
     });
+  });
+
+  it("loads AY 2025-2026 windows from the academic calendar data", () => {
+    expect(TERM_CALENDAR_WINDOWS[1251]).toEqual({
+      startsOn: "2025-08-11",
+      endsOn: "2025-12-12",
+      finalsStartsOn: "2025-12-05",
+      finalsEndsOn: "2025-12-12",
+    });
+    expect(TERM_CALENDAR_WINDOWS[1253]?.finalsStartsOn).toBe("2026-07-16");
+    expect(TERM_CALENDAR_WINDOWS[1253]?.finalsEndsOn).toBe("2026-07-17");
   });
 
   it("loads AY 2026-2027 windows from the academic calendar data", () => {
@@ -137,7 +245,7 @@ describe("isFinalsWeek", () => {
 describe("finalsWindowLabel", () => {
   it("formats the official window and handles unknown terms", () => {
     expect(finalsWindowLabel(1261)).toBe("Dec 1 – Dec 7");
-    expect(finalsWindowLabel(1251)).toBeNull();
+    expect(finalsWindowLabel(UNDATED_TERM_ID)).toBeNull();
     expect(finalsWindowLabel(null)).toBeNull();
   });
 });
@@ -147,7 +255,7 @@ describe("changeOfMatriculationLabel", () => {
     expect(changeOfMatriculationLabel(1261)).toBe("August 7, 2026");
   });
   it("returns null for unknown terms / null", () => {
-    expect(changeOfMatriculationLabel(1252)).toBeNull();
+    expect(changeOfMatriculationLabel(UNDATED_TERM_ID)).toBeNull();
     expect(changeOfMatriculationLabel(null)).toBeNull();
   });
 });
