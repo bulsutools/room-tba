@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { campusFeatures } from "../../src/campus.config.ts";
 import { waitForAppBoot } from "../helpers/app";
 import { openMapTools, openSettingsModal } from "../helpers/map-tools";
 
@@ -17,6 +18,11 @@ test.describe("map settings", () => {
     await openMapTools(page);
     const layers = page.getByRole("dialog", { name: /^layers$/i });
     const terrainToggle = layers.getByRole("switch", { name: /^terrain$/i });
+    if (!campusFeatures.terrain) {
+      // Fork campus has terrain disabled: the toggle must not be rendered.
+      await expect(terrainToggle).toHaveCount(0);
+      return;
+    }
     await expect(terrainToggle).toBeVisible();
     await expect(terrainToggle).toHaveAttribute("aria-checked", "false");
   });

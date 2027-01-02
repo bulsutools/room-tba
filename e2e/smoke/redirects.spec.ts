@@ -19,6 +19,10 @@ test.describe("community redirects", () => {
   test("/messenger/contribute navigates to Messenger in browser", async ({
     page,
   }) => {
+    test.skip(
+      !MESSENGER_CONTRIBUTE_TARGET.includes("m.me"),
+      "Campus contribute target is not a Messenger link",
+    );
     await page.goto("/messenger/contribute");
     // m.me redirects to www.messenger.com in real browsers.
     await expect(page).toHaveURL(/\/j\/Aba1V0prvQyLrafZ/);

@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { CHANGE_OF_MATRICULATION_ENDS } from "../../src/lib/term-calendar.ts";
 import { suppressLandingModal, waitForAppBoot } from "../helpers/app";
 
 // /planner is a deep link that must open the Class Planner overlay directly.
@@ -22,7 +23,11 @@ test.describe("planner route", () => {
 
     const planner = page.getByRole("dialog", { name: "Class Planner" });
     await expect(planner).toBeVisible();
-    await expect(planner.getByText(/change of matriculation/i)).toBeVisible();
+    // The disclaimer only renders once a campus calendar has change-of-
+    // matriculation dates on file.
+    if (Object.keys(CHANGE_OF_MATRICULATION_ENDS).length > 0) {
+      await expect(planner.getByText(/change of matriculation/i)).toBeVisible();
+    }
     // The URL must stay /planner (regression: the prod island dropped the
     // openPlanner prop, so the planner never opened and the path fell back to /).
     await expect(page).toHaveURL(/\/planner(\/|\?|$)/);
