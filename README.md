@@ -123,6 +123,10 @@ Dry-run: `bun run seed:bulsu -- --dry-run`
 
 Optional env vars: [`.env.example`](.env.example). Set `PUBLIC_APP_ENV=staging` locally and on Vercel Preview.
 
+### Deploying (Cloudflare Workers)
+
+Pushes to `main` run `.github/workflows/deploy-workers.yml`, which builds and deploys the Worker. `astro:env/client` values are inlined into the client bundle at **build time** — Worker vars/secrets cannot supply them at runtime. The workflow passes public fallbacks for `PUBLIC_TURNSTILE_SITE_KEY` and `PUBLIC_GOOGLE_CLIENT_ID`; override them with repository variables of the same name (`gh variable set PUBLIC_TURNSTILE_SITE_KEY -R bulsutools/room-tba`). Changing either requires a rebuild/redeploy to take effect. Other public build-time vars (`PUBLIC_MAPTILER_KEY`, `PUBLIC_GOOGLE_MAPS_API_KEY`, `DD_RUM_*`) follow the same rule.
+
 ---
 
 ## Repo map
