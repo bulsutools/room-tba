@@ -94,6 +94,7 @@
   import { type Position, stopArrows } from "@lib/route-arrows";
   import { reverseLine } from "@lib/transit-direction";
   import {
+    CAMPUS_CORE_BOUNDS,
     CAMPUS_DEFAULT_CAMERA,
     MAP_REGION_MAX_BOUNDS,
     MAP_REGION_MIN_ZOOM,
@@ -137,6 +138,7 @@
   import {
     buildingMatchesTypeFilter,
     dormMatchesTypeFilter,
+    isClassBuilding,
   } from "@constants/building-types";
   import { getEventImage } from "@lib/event-images";
   import { formatCampusDateShort, formatCampusTime } from "@lib/event-time";
@@ -175,6 +177,7 @@
     type LabelCandidate,
     type LabelRect,
   } from "@lib/map-label-declutter";
+  import { spreadOverlappingPins } from "@lib/map-pin-spread";
   import { darkenForWhiteText } from "@lib/color-contrast";
   import { isLoopRoute, transitStopNoun } from "@lib/transit-route-kind";
   import type {
@@ -226,17 +229,24 @@
       ? queryStore.queryValue
       : queryStore.category === "classes"
         ? "classes"
-        : null,
+        : queryStore.category === "college"
+          ? "colleges"
+          : null,
   );
   const showBuildingPins = $derived(
-    browseTab === null ||
+    (browseTab === null ||
       browseTab === "buildings" ||
       browseTab === "colleges" ||
       browseTab === "divisions" ||
-      browseTab === "classes",
+      browseTab === "classes") &&
+      queryStore.category !== "organization",
   );
-  const showDormPins = $derived(browseTab === null || browseTab === "dorms");
+  const showDormPins = $derived(
+    (browseTab === null || browseTab === "dorms") &&
+      queryStore.category !== "organization",
+  );
   const orgPinFilter = $derived.by((): "all" | "student" | "office" | "none" => {
+    if (queryStore.category === "organization") return "all";
     if (browseTab === null) return "all";
     if (browseTab === "organizations") return "student";
     if (browseTab === "offices") return "office";
@@ -244,6 +254,7 @@
   });
   const placePinFilter = $derived.by(
     (): "all" | "landmark" | "establishment" | "none" => {
+      if (queryStore.category === "organization") return "none";
       if (browseTab === null) return "all";
       if (browseTab === "landmarks") return "landmark";
       if (browseTab === "services") return "establishment";
@@ -316,17 +327,24 @@
 
   /** [lng, lat] of every pin the active category chip leaves on the map. */
   function categoryPinPoints(category: string): [number, number][] {
-    if (category === "events") {
-      return eventMarkerGroups.map((group) => group.lngLat);
-    }
-    return [
-      ...filteredBuildings.map((b) => [b.lon, b.lat]),
-      ...filteredDorms.map((d) => [d.lon, d.lat]),
-      ...filteredPlaces.map((p) => [p.lon, p.lat]),
-      ...filteredOrganizations.map((o) => [o.lon, o.lat]),
-    ].filter((point): point is [number, number] =>
-      point.every((value) => typeof value === "number"),
+    const raw: [number, number][] =
+      category === "events"
+        ? eventMarkerGroups.map((group) => group.lngLat)
+        : [
+            ...filteredBuildings.map((b) => [b.lon, b.lat]),
+            ...filteredDorms.map((d) => [d.lon, d.lat]),
+            ...filteredPlaces.map((p) => [p.lon, p.lat]),
+            ...filteredOrganizations.map((o) => [o.lon, o.lat]),
+          ].filter((point): point is [number, number] =>
+            point.every((value) => typeof value === "number"),
+          );
+    // Frame campus rather than distant landmarks that pull the camera away.
+    const [[west, south], [east, north]] = CAMPUS_CORE_BOUNDS;
+    const inCampus = raw.filter(
+      ([lon, lat]) =>
+        lat >= south && lat <= north && lon >= west && lon <= east,
     );
+    return inCampus.length > 0 ? inCampus : raw;
   }
 
   // A category chip filters the map in place; frame what it left on screen,
@@ -1099,6 +1117,7 @@
         source: EXTERNAL_CAMPUSES_LABELS_SOURCE_ID,
         layout: {
           "text-field": ["get", "name"],
+          "text-font": ["Noto Sans Regular"],
           "text-size": 12,
           "text-offset": [0, 1.2],
           "text-anchor": "top",
@@ -1674,6 +1693,32 @@
   let mapContainerEl = $state<HTMLDivElement | null>(null);
   let declutterFrame = 0;
 
+  function pinPriority(pin: HTMLElement): number {
+    if (pin.classList.contains("active")) return 0;
+    const tone = LABEL_PRIORITY.find(([name]) => pin.classList.contains(name));
+    return tone?.[1] ?? 6;
+  }
+
+  // Stacked pins hide the ones behind them, so move them apart on screen
+  // before the labels are placed.
+  function spreadStackedPins(root: HTMLElement) {
+    const els = [...root.querySelectorAll<HTMLElement>(".map-entity-pin")];
+    for (const el of els) el.style.removeProperty("translate");
+    const visible = els.filter((el) => el.getBoundingClientRect().width > 0);
+    const offsets = spreadOverlappingPins(
+      visible.map((el) => ({
+        rect: el.getBoundingClientRect(),
+        priority: pinPriority(el),
+      })),
+    );
+    for (const [index, { x, y }] of offsets) {
+      visible[index]?.style.setProperty(
+        "translate",
+        `${Math.round(x)}px ${Math.round(y)}px`,
+      );
+    }
+  }
+
   function declutterPinLabels() {
     const root = mapContainerEl;
     if (!root) return;
@@ -1681,6 +1726,7 @@
     const candidates: LabelCandidate[] = [];
     const pins: LabelRect[] = [];
     const anchorClasses = LABEL_ANCHORS.map((a) => `pin-label--${a}`);
+    spreadStackedPins(root);
     for (const pin of root.querySelectorAll<HTMLElement>(".map-entity-pin")) {
       const label = pin.querySelector<HTMLElement>(".pin-label");
       if (!label) continue;
@@ -1691,11 +1737,10 @@
       // neighbouring pin was the desktop overlap.
       pins.push(pinRect);
       if (!label.classList.contains("persistent")) continue;
-      const tone = LABEL_PRIORITY.find(([name]) => pin.classList.contains(name));
       const size = label.getBoundingClientRect();
       candidates.push({
         id: labels.push(label) - 1,
-        priority: pin.classList.contains("active") ? 0 : (tone?.[1] ?? 6),
+        priority: pinPriority(pin),
         width: size.width,
         height: size.height,
         pin: pinRect,
@@ -4539,7 +4584,15 @@
                     onpointerleave={() =>
                       handleBuildingPinPointerLeave(editKey)}
                   >
-                    <PinGlyph name="building" size={20} />
+                    <PinGlyph
+                      name={isClassBuilding(
+                        building,
+                        classVenuesStore.buildingIdsWithClasses,
+                      )
+                        ? "school"
+                        : "building"}
+                      size={20}
+                    />
                   </MapEntityPin>
                 </Marker>
               {/key}

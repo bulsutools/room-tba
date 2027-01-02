@@ -10,6 +10,7 @@ import {
   MESSENGER_MAINTAIN_TARGET,
 } from "./src/constants/community-links.ts";
 import { campusCommunity, campusSite } from "./src/campus.config.ts";
+import { clientBuildHashIntegration } from "./scripts/lib/client-build-hash.ts";
 
 import tailwindcss from "@tailwindcss/vite";
 
@@ -28,21 +29,11 @@ export default defineConfig({
 
   integrations: [
     svelte(),
+    clientBuildHashIntegration(),
     AstroPWA({
-      // "prompt" instead of "autoUpdate": an auto-updating worker seizes
-      // control of already-open pages mid-boot, their old hashed chunks miss
-      // the new precache, the fetches 404, and every cached visitor sees the
-      // boot error after each deploy. With "prompt" the old worker keeps
-      // serving its own consistent bundle until the user applies the update
-      // (StatusBar listens for pwa:need-refresh, wired in src/pwa.ts).
       registerType: "prompt",
       workbox: {
-        // AppRoot includes map + editor + PGlite; auth/proposals pushed it past 2 MiB.
-        // pglite's wasm (10MB) and data (6MB) must fit: they are the boot
-        // path, and an install without them refetches from the network,
-        // where any newer deploy 404s the old hashes and boot dies (the
-        // "Room TBA did not finish loading" card).
-        maximumFileSizeToCacheInBytes: 12 * 1024 * 1024,
+        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         // The Vercel adapter otherwise points globDirectory at dist/server,
         // so nothing client-side gets precached and the app can't load
         // offline. Glob the actual client output instead.
@@ -51,7 +42,7 @@ export default defineConfig({
         // not the ~650 entity SEO pages) so the app loads offline. The
         // navigate fallback serves that shell for offline navigations.
         globPatterns: [
-          "**/*.{js,css,ico,png,svg,webmanifest,json,jpg,wasm,data}",
+          "**/*.{js,css,ico,png,svg,webmanifest,json,jpg}",
           "index.html",
           "privacy/index.html",
           "terms/index.html",
@@ -66,7 +57,17 @@ export default defineConfig({
         // runtime — don't undo that by precaching it into every install
         // (including mobile) regardless of device. Cache it on-demand
         // instead, via the runtimeCaching rule below.
-        globIgnores: ["**/desktop-only*"],
+        globIgnores: [
+          "**/desktop-only*",
+          // Photos and share images, not needed to boot.
+          "developers/**",
+          "contributors/**",
+          "event-images/**",
+          "pubmat/**",
+          "sponsors/sample-*",
+          "uplb-bg-og.jpg",
+          "socmed.png",
+        ],
         // Vercel skew protection appends ?dpl=<deployment> to every chunk
         // request. Without ignoring it, no precached chunk ever matches, and
         // offline boot silently depends on the browser HTTP cache (gone after
@@ -74,6 +75,7 @@ export default defineConfig({
         ignoreURLParametersMatching: [/^utm_/, /^fbclid$/, /^dpl$/],
         navigateFallback: "/",
         navigateFallbackDenylist: [
+          /^\/amis-planner(\/|\?|$)/,
           /^\/api\//,
           /^\/privacy(\/|\?|$)/,
           /^\/terms(\/|\?|$)/,
@@ -122,7 +124,9 @@ export default defineConfig({
             // would point at hashed chunks a newer deploy no longer has.
             urlPattern: ({ request, url }) =>
               request.mode === "navigate" &&
-              /^\/(planner|today|final-exams|calendar)\/?$/.test(url.pathname),
+              /^\/(planner(\/friends(\/[^/]+)?)?|today|final-exams|calendar)\/?$/.test(
+                url.pathname,
+              ),
             handler: "NetworkOnly",
             options: {
               // The Astro integration precaches index.html as "/".

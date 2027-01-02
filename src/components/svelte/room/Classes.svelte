@@ -1,6 +1,7 @@
 <script lang="ts">
   import {
     classTypeDisplayLabel,
+    isNoRoomNeededClassType,
     NO_ASSIGNED_ROOM_LABEL,
   } from "@lib/amis/room-scheduled-types";
   import {
@@ -8,7 +9,11 @@
     offeringGroupKey,
   } from "@lib/class-offering-groups";
   import type { ClassOfferingGroup } from "@lib/class-offering-groups";
-  import type { ProbableLocation } from "@lib/probable-location";
+  import {
+    describeProbableLocation,
+    type ProbableLocation,
+  } from "@lib/probable-location";
+  import ClassRoomSuggest from "./ClassRoomSuggest.svelte";
   import type { ClassMapValue } from "@lib/types";
   import { plannerStore, queryStore, toastStore } from "@lib/store.svelte";
 
@@ -19,7 +24,18 @@
 
   const { classes, currentRoomCode = null }: Props = $props();
 
-  const groups = $derived(groupClassesByOffering(classes));
+  // Thesis-style offerings go last so they don't read as rooms missing data.
+  const groups = $derived(
+    groupClassesByOffering(classes).sort(
+      (a, b) => Number(isNoRoomNeededGroup(a)) - Number(isNoRoomNeededGroup(b)),
+    ),
+  );
+
+  function isNoRoomNeededGroup(group: ClassOfferingGroup): boolean {
+    return group.sections.every(
+      (s) => !s.roomCode && isNoRoomNeededClassType(s.type),
+    );
+  }
 
   function openRoom(roomCode: string | null | undefined) {
     if (!roomCode) return;
@@ -36,22 +52,24 @@
     return schedule.join(", ");
   }
 
-  /** "Offered by Institute of Computer Science (CAS)" — hedged, never "is at". */
-  function probableDeptLine(probable: ProbableLocation): string | null {
-    if (probable.deptName && probable.collegeCode) {
-      return `Offered by ${probable.deptName} (${probable.collegeCode})`;
-    }
-    if (probable.deptName) return `Offered by ${probable.deptName}`;
-    return null;
+  function nstpComponent(courseCode: string, section: string): string | null {
+    if (!/^NSTP\s*[12]$/i.test(courseCode.trim())) return null;
+    const code = section.trim().toUpperCase();
+    if (/^RO[12]/.test(code)) return "ROTC";
+    if (/^FLR\d/.test(code) || /^[A-Z]+L\d+$/.test(code)) return "LTS";
+    if (/^[A-Z]+C\d+$/.test(code)) return "CWTS";
+    return "Component unclear";
   }
 
-  /** Select the department org / probable building; Map.svelte handles the camera. */
+  /** Select the guessed room, department org or building; Map.svelte handles the camera. */
   function showProbableLocation(probable: ProbableLocation) {
-    const target = probable.orgName
-      ? { category: "organization" as const, value: probable.orgName }
-      : probable.buildingName
-        ? { category: "building" as const, value: probable.buildingName }
-        : null;
+    const target = probable.roomCode
+      ? { category: "room" as const, value: probable.roomCode }
+      : probable.orgName
+        ? { category: "organization" as const, value: probable.orgName }
+        : probable.buildingName
+          ? { category: "building" as const, value: probable.buildingName }
+          : null;
     if (!target) return;
     queryStore.updateQuery({ type: "result", ...target });
     queryStore.inputValue = target.value;
@@ -79,6 +97,7 @@
 
 <div class="class-list">
   {#each groups as group (group.key)}
+    {@const component = nstpComponent(group.courseCode, group.section)}
     <section
       class="class-offering"
       class:class-offering--multi={group.sections.length > 1}
@@ -102,7 +121,17 @@
         {#if group.courseTitle}
           <div class="class-offering__subtitle">{group.courseTitle}</div>
         {/if}
-        <div class="class-offering__section">Section {group.section}</div>
+        <div class="class-offering__section">
+          Section {group.section}
+          {#if component}
+            <span
+              class="class-offering__component"
+              title="Inferred from section code"
+            >
+              {component}
+            </span>
+          {/if}
+        </div>
       </header>
 
       <div class="class-offering__sections">
@@ -118,6 +147,10 @@
                   <span class="class-section-row__room">
                     in {sectionClass.roomCode}
                   </span>
+                {:else if !sectionClass.roomCode && isNoRoomNeededClassType(sectionClass.type)}
+                  <span class="class-section-row__room class-section-row__room--unassigned">
+                    (no room needed)
+                  </span>
                 {:else if !sectionClass.roomCode}
                   <span class="class-section-row__room class-section-row__room--unassigned">
                     ({NO_ASSIGNED_ROOM_LABEL})
@@ -130,13 +163,8 @@
               {#if !sectionClass.roomCode && sectionClass.probableLocation}
                 {@const probable = sectionClass.probableLocation}
                 <div class="class-section-row__probable">
-                  {#if probableDeptLine(probable)}
-                    <span>{probableDeptLine(probable)}</span>
-                  {/if}
-                  {#if probable.buildingName}
-                    <span>Usually meets around {probable.buildingName}</span>
-                  {/if}
-                  {#if probable.orgName || probable.buildingName}
+                  <span>{describeProbableLocation(probable)}</span>
+                  {#if probable.roomCode || probable.orgName || probable.buildingName}
                     <button
                       type="button"
                       class="class-section-row__probable-pin"
@@ -147,6 +175,12 @@
                     </button>
                   {/if}
                 </div>
+              {/if}
+              {#if !sectionClass.roomCode && sectionClass.type && !isNoRoomNeededClassType(sectionClass.type)}
+                <ClassRoomSuggest
+                  {sectionClass}
+                  guessRoomCode={sectionClass.probableLocation?.roomCode ?? null}
+                />
               {/if}
             </div>
             {#if showRoomLink && sectionClass.roomCode}
@@ -237,9 +271,23 @@
   }
 
   .class-offering__section {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
     margin-top: 0.25rem;
     color: var(--theme-text-2, #777);
     font-size: 0.75rem;
+  }
+
+  .class-offering__component {
+    border: 1px solid var(--theme-accent-border, hsl(5, 53%, 82%));
+    border-radius: 999px;
+    background: var(--theme-accent-soft, hsl(5, 53%, 96%));
+    color: var(--theme-accent-text, hsl(5, 53%, 32%));
+    font-size: 0.6875rem;
+    font-weight: 600;
+    padding: 0.125rem 0.5rem;
   }
 
   .class-offering__sections {

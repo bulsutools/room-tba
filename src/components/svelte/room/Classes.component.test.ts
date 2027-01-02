@@ -30,14 +30,76 @@ const tbaLecture: ClassMapValue = {
   courseTitle: "Software Engineering",
 };
 
+const nstpClass = (
+  section: string,
+  id: number,
+  courseCode = "NSTP 1",
+): ClassMapValue => ({
+  ...tbaLecture,
+  id,
+  courseCode,
+  section,
+  type: "LEC",
+  courseTitle: "National Service Training Program",
+});
+
 describe("Classes", () => {
-  test("shows human label and no assigned room at 320px", () => {
+  test("labels NSTP components from the section code", () => {
+    mountAtWidth(320);
+    render(Classes, {
+      classes: [
+        nstpClass("ASC3", 3),
+        nstpClass("ASL7", 4),
+        nstpClass("RO1A", 5),
+        nstpClass("FLR2", 6, "NSTP 2"),
+        nstpClass("EN4", 7),
+        { ...tbaLecture, id: 8, section: "C1" },
+      ],
+    });
+
+    expect(screen.getByText("CWTS")).toBeVisible();
+    expect(screen.getAllByText("LTS")).toHaveLength(2);
+    expect(screen.getByText("ROTC")).toBeVisible();
+    expect(screen.getByText("Component unclear")).toBeVisible();
+    expect(screen.queryAllByText("Component unclear")).toHaveLength(1);
+    expect(
+      screen
+        .getByRole("region", { name: "CMSC 128 section C1" })
+        .querySelector(".class-offering__component"),
+    ).toBeNull();
+  });
+
+  test("labels thesis sections as not needing a room at 320px", () => {
     mountAtWidth(320);
     render(Classes, { classes: [roomlessClass] });
 
     expect(screen.getByText("Thesis")).toBeVisible();
-    expect(screen.getByText(/No assigned room/)).toBeVisible();
+    expect(screen.getByText(/no room needed/)).toBeVisible();
+    expect(screen.queryByText(/No assigned room/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Open room" })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Know where this class is?" }),
+    ).toBeNull();
+  });
+
+  test("shows a room guess and the suggest action for a TBA lecture", () => {
+    mountAtWidth(320);
+    render(Classes, {
+      classes: [
+        {
+          ...tbaLecture,
+          probableLocation: { source: "past-room", roomCode: "BS C-125" },
+        },
+      ],
+    });
+
+    expect(screen.getByText(/No assigned room/)).toBeVisible();
+    expect(
+      screen.getByText("Not in AMIS yet. Last held in BS C-125."),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: "Know where this class is?" }),
+    ).toBeVisible();
   });
 
   test("renders the probable-location hint for a Room TBA section (#846)", () => {
@@ -57,7 +119,9 @@ describe("Classes", () => {
     });
 
     expect(
-      screen.getByText("Offered by Institute of Computer Science (CAS)"),
+      screen.getByText(
+        "Not in AMIS yet. Offered by Institute of Computer Science (CAS).",
+      ),
     ).toBeVisible();
     expect(
       screen.getByRole("button", {
@@ -83,7 +147,9 @@ describe("Classes", () => {
     });
 
     expect(
-      screen.getByText("Usually meets around Physical Sciences Building"),
+      screen.getByText(
+        "Not in AMIS yet. Usually meets around Physical Sciences Building.",
+      ),
     ).toBeVisible();
     // No decoded department: no "Offered by" line.
     expect(screen.queryByText(/Offered by/)).toBeNull();
@@ -98,7 +164,7 @@ describe("Classes", () => {
       ],
     });
 
-    expect(screen.queryByText(/Usually meets around|Offered by/)).toBeNull();
+    expect(screen.queryByText(/Not in AMIS yet/)).toBeNull();
     expect(
       screen.queryByRole("button", { name: /Show probable location/ }),
     ).toBeNull();

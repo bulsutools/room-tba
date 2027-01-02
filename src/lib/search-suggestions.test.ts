@@ -1,13 +1,18 @@
 import { describe, expect, it } from "bun:test";
 import {
   buildEntitySuggestions,
+  closeMatchQuery,
+  courseMatchesQuery,
   enterAction,
+  fuzzyCourseDistance,
   groupSuggestions,
   MATCH,
   matchHighlightRange,
   nameMatchScore,
+  normalizeCoursePrefix,
   normalizeCourseQuery,
   rankSuggestions,
+  resolveCourseCodes,
   scoreAliases,
   scoreClasses,
   scoreEntities,
@@ -130,6 +135,63 @@ describe("normalizeCourseQuery", () => {
   it("rejects non-codes", () => {
     expect(normalizeCourseQuery("library")).toBeNull();
     expect(normalizeCourseQuery("ICS MH")).toBeNull();
+  });
+
+  it("accepts hyphens and mixed case", () => {
+    expect(normalizeCourseQuery("CMSC-21")).toBe("CMSC 21");
+  });
+});
+
+describe("normalizeCoursePrefix", () => {
+  it("normalizes no-space, hyphenated and partial course codes", () => {
+    expect(normalizeCoursePrefix("cmsc21")).toBe("CMSC 21");
+    expect(normalizeCoursePrefix("CMSC-21")).toBe("CMSC 21");
+    expect(normalizeCoursePrefix("CMSC")).toBe("CMSC");
+    expect(normalizeCoursePrefix("  cmsc  2 ")).toBe("CMSC 2");
+    expect(normalizeCoursePrefix("   ")).toBeNull();
+  });
+
+  it("keeps letter-digit-letter tokens like E2E whole", () => {
+    expect(normalizeCoursePrefix("E2E")).toBe("E2E");
+    expect(normalizeCoursePrefix("e2e")).toBe("E2E");
+    expect(normalizeCoursePrefix("E2E 101")).toBe("E2E 101");
+  });
+});
+
+describe("course typo matching", () => {
+  it("corrects a letter transposition but not a different valid number", () => {
+    expect(fuzzyCourseDistance("CMCS 21", "CMSC 21")).toBe(1);
+    expect(courseMatchesQuery("CMCS 21", "CMSC 21")).toBe(true);
+    expect(courseMatchesQuery("CMCS 2", "CMSC 21")).toBe(true);
+    expect(courseMatchesQuery("CMSC 21", "CMSC 214")).toBe(true);
+    expect(courseMatchesQuery("CMSC 21", "CMSC 12")).toBe(false);
+    expect(
+      resolveCourseCodes("CMCS 21", [
+        "CMSC 21",
+        "CMSC 214",
+        "CMSC 12",
+        "MATH 27",
+      ]),
+    ).toEqual(["CMSC 21"]);
+  });
+
+  it("prefers exact and prefix matches over fuzzy candidates", () => {
+    expect(
+      resolveCourseCodes("CMSC 21", ["CMSC 214", "CMSC 21", "CMSC 123"]),
+    ).toEqual(["CMSC 21", "CMSC 214"]);
+    expect(
+      resolveCourseCodes("cmsc2", ["CMSC 21", "CMSC 214", "MATH 27"]),
+    ).toEqual(["CMSC 21", "CMSC 214"]);
+  });
+
+  it("ranks API-resolved typo rows as exact course sections", () => {
+    const scored = scoreClasses("CMCS 21", [
+      section("CMSC 21", "AB", "MMM LH"),
+      section("CMSC 12", "A", "ICS PC2"),
+    ]);
+    expect(scored.map((s) => s.value)).toEqual(["CMSC 21 AB"]);
+    expect(scored[0]?.score).toBe(MATCH.exact);
+    expect(scored[0]?.courseCode).toBe("CMSC 21");
   });
 });
 
@@ -263,6 +325,10 @@ describe("rankSuggestions", () => {
       });
       expect(ranked[1]?.value).toBe("CMSC 12 U-2L");
       expect(ranked[1]?.secondary).toContain("No room listed");
+      const thesis = scoreClasses(query, [
+        { ...section("CMSC 12", "T", null), type: "THE", schedule: [] },
+      ]);
+      expect(thesis[0]?.secondary).toBe("No room needed (thesis)");
       // CMSC 123 is dropped once exact sections exist.
       expect(ranked.some((s) => s.value.startsWith("CMSC 123"))).toBe(false);
       expect(enterAction(ranked)).toEqual({
@@ -396,5 +462,19 @@ describe("trail rows", () => {
       kind: "select",
       suggestion: ranked[0],
     });
+  });
+});
+
+describe("closeMatchQuery", () => {
+  it("drops the trailing room number", () => {
+    expect(closeMatchQuery("PSLH 1")).toBe("PSLH");
+    expect(closeMatchQuery("pslh1")).toBe("pslh");
+    expect(closeMatchQuery("ICS MH9")).toBe("ICS MH");
+  });
+
+  it("is null when there is no number or no stem left", () => {
+    expect(closeMatchQuery("PSLH")).toBeNull();
+    expect(closeMatchQuery("1")).toBeNull();
+    expect(closeMatchQuery("P1")).toBeNull();
   });
 });

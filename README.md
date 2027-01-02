@@ -12,13 +12,21 @@
 [![Astro](https://img.shields.io/badge/Astro-7-BC52EE?style=flat-square&logo=astro)](https://astro.build)
 [![Vercel OSS Program](https://vercel.com/oss/program-badge.svg)](https://vercel.com/oss)
 
-_One campus map holds the schedules, buildings, jeepney routes and the answer to "where is PSLH 1?"_
+_One campus map holds the schedules, buildings, jeepney routes and the answer to "where is PSLH A?"_
 
 [Open the map](https://room-tba.uplb.tools) | [Wiki](https://room-tba.uplb.tools/wiki) | [FAQ](https://room-tba.uplb.tools/faq) | [Report wrong data](https://github.com/uplbtools/room-tba/issues/new/choose) | [Changelog](https://room-tba.uplb.tools/changelog)
 
 </div>
 
 ---
+
+With the GradeSim extension, you can open the class planner inside AMIS and see the professor names available to your own AMIS session. Imported names stay in extension storage, separate from account-synced professor notes and shared plans. The dedicated `/amis-planner` page permits framing only by AMIS and doesn't load analytics. Other pages keep their framing ban.
+
+If the planner asks you to sign in, choose **Open AMIS**. GradeSim opens or focuses the AMIS tab and shows a reminder there. Sign in with UPmail, then return to the planner and choose **Apply to AMIS**. Signing in never submits a plan. After you confirm, GradeSim keeps matching bookmarks, removes the others and adds missing sections.
+
+After an extension update, the standalone planner may refresh once to reconnect if your plans are saved. It never resends a schedule automatically. If the connection drops after confirmation, check Active Enlistment in AMIS before applying again.
+
+In the planner, **Browse all courses** opens the selected term's catalog. Scroll or choose **Show more** to load the next page. Use **Display All Subjects** to look up sections across your program. In the selected year and semester, clicking a course adds a section to your plan.
 
 ## What this is
 
@@ -38,7 +46,7 @@ Under the hood it's a campus platform, not a UPLB-only app. The engine (map UI, 
 - Serving [UPLB](https://uplb.edu.ph), a campus of roughly 12,000 students, and built to be [forked for other campuses](#fork-this-for-your-campus)
 - **Independent campus forks** at UP Visayas, UP Baguio, and Bulacan State University, [all active](#running-at-other-campuses)
 
-> Volunteers update the room and class listings each term. The active term follows the academic calendar (midyear Jun–Jul, 2nd sem Jan–May and so on). **Class search** lists lecture, lab, thesis, special problem and similar sections, and sections without a room in AMIS show as unassigned. **Room schedules** list only lecture and lab sections with assigned rooms. If a schedule is wrong, [open an issue](https://github.com/uplbtools/room-tba/issues/new/choose).
+> Volunteers update the room and class listings each term. The active term follows the academic calendar (midyear Jun–Jul, 2nd sem Jan–May and so on). **Class search** lists lecture, lab, thesis, special problem and similar sections, labels NSTP components inferred from section codes, and marks sections without a room in AMIS as unassigned. **Room schedules** list only lecture and lab sections with assigned rooms. If a schedule is wrong, [open an issue](https://github.com/uplbtools/room-tba/issues/new/choose).
 
 ---
 
@@ -46,7 +54,7 @@ Under the hood it's a campus platform, not a UPLB-only app. The engine (map UI, 
 
 | Goal                                | How                                                                                                                                                                                     |
 | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Find **PSLH 1** or **PhySci**       | Search + aliases (`PhySci`, `HUM`, …)                                                                                                                                                   |
+| Find **PSLH A** or **PhySci**       | Search + aliases (`PhySci`, `HUM`, …)                                                                                                                                                   |
 | Room schedule this sem              | Term filter + timetable                                                                                                                                                                 |
 | Personal schedule route             | Build a plan in Planner → Map tools → Schedule → pick a day, route stops                                                                                                                |
 | Browse all classes                  | Status bar → Browse classes, then search by course code                                                                                                                                 |
@@ -257,7 +265,7 @@ Versions follow semver. Pushes to `main` run [semantic-release](https://semantic
 
 ## Credits
 
-**Founder and lead:** [Simonee Ezekiel Mariquit](https://stimmie.dev)
+**Founder and lead:** [Simonee Ezekiel Mariquit](https://github.com/smmariquit)
 
 **Core team**
 

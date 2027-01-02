@@ -29,10 +29,37 @@ function stubSearchApi({ hangRooms = false } = {}) {
       }
       if (url.startsWith("/api/rooms")) {
         if (hangRooms) return new Promise<Response>(() => {});
+        const code = new URL(url, "http://x").searchParams.get("search_code");
+        if (code === "PSLH") {
+          return Response.json({
+            data: [{ value: "PSLH A" }, { value: "PSLH B" }],
+            success: true,
+          });
+        }
         // The server's "no rooms match" is data: null, not an error.
         return Response.json({ data: null, success: true });
       }
       if (url.startsWith("/api/classes")) {
+        const code =
+          new URL(url, "http://x").searchParams.get("course_code") ?? "";
+        if (code.startsWith("CMCS 12") || code.startsWith("CMSC 12")) {
+          return Response.json({
+            rows: [
+              {
+                id: 9,
+                courseCode: "CMSC 12",
+                section: "A",
+                roomCode: "PS 105",
+                schedule: ["MWF 8-9"],
+                type: "LEC",
+                roomId: 3,
+                termId: 1252,
+              },
+            ],
+            nextCursor: null,
+            hasMore: false,
+          });
+        }
         return Response.json({ rows: [], nextCursor: null, hasMore: false });
       }
       return new Response(null, { status: 404 });
@@ -50,8 +77,14 @@ function renderSuggestions() {
       },
     },
   });
-  // The host's exported pressEnter() isn't in the inferred component type.
-  return result as typeof result & { component: { pressEnter(): void } };
+  // The host's exported methods aren't in the inferred component type.
+  return result as typeof result & {
+    component: {
+      pressEnter(): void;
+      pressArrow(direction: 1 | -1): void;
+      clearActive(): void;
+    };
+  };
 }
 
 describe("Suggestions", () => {
@@ -130,6 +163,16 @@ describe("Suggestions", () => {
     expect(screen.queryByText("Searching…")).toBeNull();
   });
 
+  test("lists close matches when a room number finds nothing", async () => {
+    queryStore.inputValue = "PSLH 1";
+    renderSuggestions();
+
+    expect(await screen.findByText("No results for “PSLH 1”")).toBeVisible();
+    expect(screen.getByText(/close matches/)).toBeVisible();
+    expect(screen.getByRole("button", { name: /PSLH A/ })).toBeVisible();
+    expect(screen.getByRole("button", { name: /PSLH B/ })).toBeVisible();
+  });
+
   test("shows loading only while campus data is still loading", async () => {
     appBootstrapStore.setHasCachedData(false);
     queryStore.inputValue = "zzqxw";
@@ -175,5 +218,34 @@ describe("Suggestions", () => {
     await waitFor(() => expect(queryStore.category).toBe("building"), {
       timeout: 3_000,
     });
+  });
+
+  test("lists the corrected course sections for a typo query", async () => {
+    queryStore.inputValue = "CMCS 12";
+    renderSuggestions();
+
+    const row = await screen.findByRole("button", { name: /CMSC 12 A/ });
+    expect(row).toBeVisible();
+  });
+
+  test("arrow keys highlight and scroll the suggestion, and Enter opens it", async () => {
+    const scrollIntoView = vi.fn();
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scrollIntoView;
+    try {
+      queryStore.inputValue = "CMCS 12";
+      const { component } = renderSuggestions();
+      const row = await screen.findByRole("button", { name: /CMSC 12 A/ });
+
+      component.pressArrow(1);
+      expect(row).toHaveAttribute("data-active", "true");
+      expect(scrollIntoView).toHaveBeenCalledWith({ block: "nearest" });
+
+      component.pressEnter();
+      await waitFor(() => expect(queryStore.category).toBe("room"));
+      expect(queryStore.queryValue).toBe("PS 105");
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
   });
 });
