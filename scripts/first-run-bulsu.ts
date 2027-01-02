@@ -1,8 +1,8 @@
 /**
  * First-run setup for the BulSU Malolos fork.
  *
- * Checks DATABASE_URL, pushes schema when tables are missing, seeds Campus 1+2
- * pins, prints next steps.
+ * Checks DATABASE_URL, pushes schema when tables are missing, seeds the BulSU
+ * campus data (buildings, places, rooms, terms, classes), prints next steps.
  *
  * Usage:
  *   bun run setup:bulsu
@@ -18,6 +18,7 @@ loadEnv();
 
 const skipPush = process.argv.includes("--skip-push");
 const dryRun = process.argv.includes("--dry-run");
+const overwrite = process.argv.includes("--overwrite");
 
 function fail(message: string): never {
   console.error(`setup:bulsu: ${message}`);
@@ -91,9 +92,10 @@ if (needsPush) {
   ok("schema present (buildings table found)");
 }
 
-ok(dryRun ? "dry-run seed" : "seeding BulSU campus data");
+ok(dryRun ? "dry-run seed" : "seeding BulSU campus data (colleges, buildings, places, terms, rooms, classes)");
 const seedArgs = ["run", "scripts/seed-bulsu-campus.ts"];
 if (dryRun) seedArgs.push("--dry-run");
+if (overwrite) seedArgs.push("--overwrite");
 const seed = spawnSync("bun", seedArgs, {
   stdio: "inherit",
   env: process.env,

@@ -1,4 +1,5 @@
 import type { Term } from "@lib/types";
+import { milestonesForTerms } from "./academic-milestones";
 
 /**
  * Instructional windows per term (date-only, Asia/Manila). The BulSU fork has
@@ -13,13 +14,20 @@ export const TERM_CALENDAR_WINDOWS: Record<
     finalsStartsOn?: string;
     finalsEndsOn?: string;
   }
-> = {};
+> = {
+  // BulSU AY 2026-2027 2nd Semester starts 2026-11-16 (official University
+  // Calendar / OVPAA Memo 37 s. 2026). End of classes is not yet published on
+  // the official calendar, so the window is intentionally omitted until then.
+};
 
 /**
  * Last day of change of enrollment per term (Asia/Manila, date-only). Until
  * this date, course offerings can still change — surfaced in the planner note.
  */
-export const CHANGE_OF_MATRICULATION_ENDS: Record<number, string> = {};
+export const CHANGE_OF_MATRICULATION_ENDS: Record<number, string> = {
+  // Official University Calendar: Change of Matriculation for 2nd Semester AY 2026-2027 is Nov 16-28, 2026.
+  20262: "2026-11-28",
+};
 
 /** Human date ("August 7, 2026") for a term's last day of change of
  *  enrollment, or null when unknown. */
@@ -41,19 +49,7 @@ export function changeOfMatriculationLabel(
 export type ChangeOfMatriculationPeriod = { startsOn: string; endsOn: string };
 
 /**
- * Parsed registrar calendar milestones (the upstream registrar PDFs fed this
- * shape via a PDF extractor). Empty until a BulSU academic calendar source
- * exists.
- */
-const REGISTRAR_CALENDAR_MILESTONES: {
-  termId: number;
-  label: string;
-  startsOn?: string;
-  endsOn?: string;
-}[] = [];
-
-/**
- * The registrar's "Change of Enrollment Period" for a term, from the
+ * The registrar's "Change of Enrollment Period" for a term, from the shared
  * calendar milestones. Falls back to term start through the last CE day when
  * only the end is known. Null when neither is on file.
  */
@@ -61,14 +57,10 @@ export function changeOfMatriculationPeriod(
   termId: number | null | undefined,
 ): ChangeOfMatriculationPeriod | null {
   if (termId == null) return null;
-  const milestone = REGISTRAR_CALENDAR_MILESTONES.find(
-    (m) =>
-      m.termId === termId &&
-      /change of (?:matriculation|enrollment)/i.test(m.label) &&
-      m.startsOn &&
-      m.endsOn,
+  const milestone = milestonesForTerms([termId]).find((m) =>
+    /change of (?:matriculation|enrollment)/i.test(m.label),
   );
-  if (milestone?.startsOn && milestone.endsOn) {
+  if (milestone) {
     return { startsOn: milestone.startsOn, endsOn: milestone.endsOn };
   }
   const endsOn = CHANGE_OF_MATRICULATION_ENDS[termId];
