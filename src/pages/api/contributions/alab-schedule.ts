@@ -91,7 +91,10 @@ export const POST: APIRoute = async ({ request }) => {
   // Rate-limit before signature verification: the studentHash here is
   // unverified, so it can only ever waste its own bucket — the per-IP caps
   // are the real guard against forged hashes.
-  const denied = enforceAlabSubmitLimits(ip, envelopeStudentHash(body) ?? "anon");
+  const denied = enforceAlabSubmitLimits(
+    ip,
+    envelopeStudentHash(body) ?? "anon",
+  );
   if (denied) {
     return rateLimitResponse(denied.resetAt);
   }

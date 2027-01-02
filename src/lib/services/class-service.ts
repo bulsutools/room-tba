@@ -14,10 +14,7 @@ import {
   roomsTable,
 } from "@drizzle/schema";
 import { db } from "@lib/db";
-import {
-  buildRoomLookup,
-  matchRoomId,
-} from "@lib/class-import/import-classes";
+import { buildRoomLookup, matchRoomId } from "@lib/class-import/import-classes";
 import { recordEditorHistory, refreshSyncKey } from "./admin-service";
 
 export type ClassScheduleCreateInput = {
@@ -47,7 +44,9 @@ export async function resolveClassRoomId(
   if (candidates.length === 0) return null;
 
   const [rooms, roomAliases] = await Promise.all([
-    db.select({ id: roomsTable.id, code: roomsTable.roomCode }).from(roomsTable),
+    db
+      .select({ id: roomsTable.id, code: roomsTable.roomCode })
+      .from(roomsTable),
     db
       .select({ alias: aliasesTable.alias, targetId: aliasesTable.targetId })
       .from(aliasesTable)

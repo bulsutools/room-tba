@@ -6,7 +6,7 @@ import {
   expect,
   test,
 } from "bun:test";
-import bcrypt from "bcrypt";
+import bcrypt from "bcryptjs";
 import { connectE2eClient, type E2eClient } from "../../scripts/e2e-schema";
 import { integrationDatabaseUrl, skipWithoutE2eDb } from "../helpers/env";
 

@@ -251,9 +251,7 @@ describe("plannedSectionsFromPayload", () => {
           courseCode: "CS 21",
           section: "A",
           type: "LEC",
-          meetings: [
-            { weekday: "Su", startTime: "10:00", endTime: "11:00" },
-          ],
+          meetings: [{ weekday: "Su", startTime: "10:00", endTime: "11:00" }],
         },
       ],
     });
@@ -263,8 +261,18 @@ describe("plannedSectionsFromPayload", () => {
 
 describe("resolvePayloadTermId", () => {
   const terms = [
-    { id: 1252, label: "AY 2025-2026 Midyear", schoolYear: "2025-2026", semester: "midyear" },
-    { id: 1261, label: "AY 2026-2027 1st Semester", schoolYear: "2026-2027", semester: "1" },
+    {
+      id: 1252,
+      label: "AY 2025-2026 Midyear",
+      schoolYear: "2025-2026",
+      semester: "midyear",
+    },
+    {
+      id: 1261,
+      label: "AY 2026-2027 1st Semester",
+      schoolYear: "2026-2027",
+      semester: "1",
+    },
   ];
 
   test("prefers explicit id, then schoolYear+semester, then label", () => {
@@ -287,6 +295,8 @@ describe("resolvePayloadTermId", () => {
 
     const unknown = { ...parsed.payload, term: { id: 9999 } };
     expect(resolvePayloadTermId(unknown, terms)).toBeNull();
-    expect(resolvePayloadTermId({ ...parsed.payload, term: undefined }, terms)).toBeNull();
+    expect(
+      resolvePayloadTermId({ ...parsed.payload, term: undefined }, terms),
+    ).toBeNull();
   });
 });

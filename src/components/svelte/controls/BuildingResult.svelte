@@ -1061,7 +1061,7 @@
                         "stale"}<span class="building-facilities__stale"
                           > — may be outdated</span
                         >{/if}{#if record.verifiedBy}
-                        · checked by {record.verifiedBy}{/if}
+                        , checked by {record.verifiedBy}{/if}
                     </p>
                     {#if record.note}
                       <p class="building-facilities__note">{record.note}</p>

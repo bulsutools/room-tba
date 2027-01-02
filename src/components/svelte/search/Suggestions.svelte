@@ -155,7 +155,7 @@
   const finderHeader = $derived(
     [roomFinderStore.slotLabel, roomFinderStore.placeLabel]
       .filter((part): part is string => Boolean(part))
-      .join(" · ") || null,
+      .join(" / ") || null,
   );
 
   function finderSecondary(result: {
@@ -164,7 +164,7 @@
   }) {
     return result.distanceM === null
       ? result.availabilityLabel
-      : `${result.availabilityLabel} · ${result.distanceM} m`;
+      : `${result.availabilityLabel} / ${result.distanceM} m`;
   }
 
   $effect(() => {
@@ -474,7 +474,7 @@
 
   {#if roomFinderStore.matched}
     {#if finderHeader}
-      <h2 class="suggestions-header">Rooms · {finderHeader}</h2>
+      <h2 class="suggestions-header">Rooms / {finderHeader}</h2>
     {:else}
       <h2 class="suggestions-header">Suggested rooms</h2>
     {/if}

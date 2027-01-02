@@ -242,7 +242,11 @@ export function parseAlabSchedulePayload(
   const term = asRecord(row["term"]);
   if (term) {
     const parsed: AlabScheduleTerm = {};
-    if (typeof term["id"] === "number" && Number.isInteger(term["id"]) && term["id"] > 0) {
+    if (
+      typeof term["id"] === "number" &&
+      Number.isInteger(term["id"]) &&
+      term["id"] > 0
+    ) {
       parsed.id = term["id"];
     }
     const label = asTrimmedString(term["label"], 120);

@@ -138,11 +138,11 @@ describe("matchFacilityQuery", () => {
 
 describe("labels and chips", () => {
   it("formats location labels", () => {
-    expect(facilityLocationLabel(restroom())).toBe("Floor 3 · CR FB");
+    expect(facilityLocationLabel(restroom())).toBe("Floor 3 / CR FB");
     expect(facilityLocationLabel(restroom({ floor: null, room: null }))).toBe(
       "Whole building",
     );
-    expect(facilityLocationShort(restroom())).toBe("F3 · CR FB");
+    expect(facilityLocationShort(restroom())).toBe("F3 / CR FB");
   });
 
   it("emits pass/fail chips only for reported attributes", () => {

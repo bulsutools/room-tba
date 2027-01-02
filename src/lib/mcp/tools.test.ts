@@ -352,7 +352,7 @@ describe("getSchedule", () => {
 });
 
 describe("getAcademicCalendar", () => {
-  test("exposes term windows, milestones, and holidays", async () => {
+  test("exposes term windows and holidays", async () => {
     const out = (await getAcademicCalendar(makeSource())) as {
       terms: {
         id: number;
@@ -364,9 +364,12 @@ describe("getAcademicCalendar", () => {
     };
     const term = out.terms.find((t) => t.id === 1261);
     expect(term?.startsOn).toBe("2026-08-03");
-    expect(term?.finalsStartsOn).toBe("2026-12-01");
-    expect(out.milestones.length).toBeGreaterThan(0);
-    expect(out.holidays.length).toBeGreaterThan(0);
+    // BulSU has no registrar calendar imported yet, so finals/milestones are
+    // intentionally absent until one lands in term-calendar.ts.
+    expect(term?.finalsStartsOn).toBeNull();
+    expect(out.milestones.length).toBe(0);
+    // No BulSU holiday calendar imported yet either.
+    expect(out.holidays.length).toBe(0);
   });
 });
 

@@ -36,11 +36,7 @@ describe("verifyAlabEnvelopeSignature", () => {
   beforeEach(() => resetAlabNoncesForTests());
 
   test("accepts a correctly signed fresh envelope", () => {
-    const result = verifyAlabEnvelopeSignature(
-      makeEnvelope(),
-      SECRET,
-      NOW,
-    );
+    const result = verifyAlabEnvelopeSignature(makeEnvelope(), SECRET, NOW);
     expect(result.ok).toBe(true);
   });
 
@@ -69,9 +65,7 @@ describe("verifyAlabEnvelopeSignature", () => {
     ).toBe(false);
     expect(verifyAlabEnvelopeSignature(null, SECRET, NOW).ok).toBe(false);
     expect(verifyAlabEnvelopeSignature("str", SECRET, NOW).ok).toBe(false);
-    expect(
-      verifyAlabEnvelopeSignature({ v: 2 }, SECRET, NOW).ok,
-    ).toBe(false);
+    expect(verifyAlabEnvelopeSignature({ v: 2 }, SECRET, NOW).ok).toBe(false);
   });
 
   test("rejects expired envelopes and far-future expiry", () => {

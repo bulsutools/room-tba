@@ -6,8 +6,9 @@ import {
   afterAll,
   beforeEach,
 } from "bun:test";
+import { verifyPassword } from "@lib/auth/password-hash";
 import { connectE2eClient, type E2eClient } from "../../scripts/e2e-schema";
-import bcrypt from "bcrypt";
+import bcrypt from "bcryptjs";
 import { integrationDatabaseUrl, skipWithoutE2eDb } from "../helpers/env";
 
 const describeIntegration = skipWithoutE2eDb() ? describe.skip : describe;
@@ -92,7 +93,7 @@ describeIntegration(
         [passwordUserId],
       );
       expect(
-        await bcrypt.compare("a-new-password-123", rows[0]!.password_hash),
+        await verifyPassword("a-new-password-123", rows[0]!.password_hash),
       ).toBe(true);
     });
 
@@ -249,7 +250,7 @@ describeIntegration(
         [passwordUserId],
       );
       expect(
-        await bcrypt.compare(
+        await verifyPassword(
           "brand-new-password-123",
           after.rows[0]!.password_hash,
         ),

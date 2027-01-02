@@ -21,7 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     continue-on-error: true
     env:
-      DATABASE_URL: ${{ secrets.E2E_DATABASE_URL }}
+      # Build only needs the variable to exist for env-schema validation.
+      DATABASE_URL: postgresql://placeholder:placeholder@127.0.0.1:5432/placeholder
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2

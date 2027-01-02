@@ -27,6 +27,37 @@ export function e2eSchema(): string | null {
   return schema;
 }
 
+/** True when two connection strings target the same host + database path. */
+export function sameDatabase(a: string, b: string): boolean {
+  try {
+    const ua = new URL(a);
+    const ub = new URL(b);
+    return ua.hostname === ub.hostname && ua.pathname === ub.pathname;
+  } catch {
+    return a === b;
+  }
+}
+
+/**
+ * E2E database URL, or null when none is configured.
+ *
+ * E2E mode is selected only by an explicit `E2E_DATABASE_URL` — never by
+ * falling back to a generic `DATABASE_URL`. Refuses to return a URL that
+ * targets the same database as `PROD_DATABASE_URL`, so reset/mutating helpers
+ * cannot accidentally hit production.
+ */
+export function resolveE2eDatabaseUrl(): string | null {
+  const url = process.env.E2E_DATABASE_URL?.trim();
+  if (!url) return null;
+  const prod = process.env.PROD_DATABASE_URL?.trim();
+  if (prod && sameDatabase(url, prod)) {
+    throw new Error(
+      "Refusing to use E2E_DATABASE_URL: it points at the production database.",
+    );
+  }
+  return url;
+}
+
 /** Connected `pg.Client` pinned to the run schema. */
 export async function connectE2eClient(
   connectionString: string,

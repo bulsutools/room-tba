@@ -1,17 +1,11 @@
+import { resolveE2eDatabaseUrl } from "../../scripts/e2e-schema";
 import { loadEnv } from "../../scripts/load-env";
 
 /** Shared integration/E2E preview env (see docs/testing.md). */
 loadEnv();
 
-const E2E_PROJECT_REF = "yhzinxlakcewqjaqbbaj";
-
 export function integrationDatabaseUrl(): string | null {
-  const url =
-    process.env.E2E_DATABASE_URL?.trim() ||
-    process.env.DATABASE_URL?.trim() ||
-    "";
-  if (!url?.includes(E2E_PROJECT_REF)) return null;
-  return url;
+  return resolveE2eDatabaseUrl();
 }
 
 export function integrationPassword(): string {
