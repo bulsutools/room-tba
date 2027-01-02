@@ -11,23 +11,36 @@ on:
 jobs:
   e2e:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
-      DATABASE_URL: ${{ secrets.E2E_DATABASE_URL }}
-      E2E_DATABASE_URL: ${{ secrets.E2E_DATABASE_URL }}
+      # Ephemeral local Postgres — no external E2E database or secrets needed.
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
+      E2E_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
       # #773: own schema per run so blocking/advisory/staging stop racing.
       E2E_SCHEMA: e2e_${{ github.run_id }}_${{ github.run_attempt }}
-      E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
-      E2E_ADMIN_SESSION_SECRET: ${{ secrets.E2E_ADMIN_SESSION_SECRET }}
-      ADMIN_SESSION_SECRET: ${{ secrets.E2E_ADMIN_SESSION_SECRET }}
+      E2E_ADMIN_PASSWORD: e2e-test-password-change-me
+      E2E_ADMIN_SESSION_SECRET: ci-e2e-session-secret-not-a-real-secret-0123456789
+      ADMIN_SESSION_SECRET: ci-e2e-session-secret-not-a-real-secret-0123456789
       PUBLIC_MAPTILER_KEY: ${{ secrets.PUBLIC_MAPTILER_KEY }}
       CI: true
       SKIP_E2E_BUILD: "1"
-      # #782: the E2E project's session pooler caps at pool_size 15 and four
-      # heavy jobs overlap routinely (blocking + advisory for two PRs). Two per
-      # process keeps the whole fleet under the ceiling. 2 is also the floor: a
-      # few edit-conflict paths read through the global `db` while a transaction
-      # holds a client, so 1 would deadlock. See docs/testing.md
-      # § Connection budget before changing it either way.
+      # #782: keep each process small — blocking + advisory + staging jobs can
+      # overlap. 2 is also the floor: a few edit-conflict paths read through the
+      # global `db` while a transaction holds a client, so 1 would deadlock.
+      # See docs/testing.md § Connection budget before changing it either way.
       DATABASE_POOL_MAX: "2"
       PLAYWRIGHT_WORKERS: "1"
     steps:

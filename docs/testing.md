@@ -112,7 +112,7 @@ Do **not** switch to the transaction pooler (port 6543) to raise the ceiling: `S
 
 | DB | Use in tests |
 | ---------------------------- | -------------------------------------------------- |
-| E2E (`yhzinxlakcewqjaqbbaj`) | CI build, integration, Playwright: **mutating** |
+| E2E (ephemeral CI Postgres) | CI integration, Playwright, migrations: **mutating** |
 | Staging | Local dev, staging smoke: read-only in automation |
 | Production | **Never** automated writes |
 
@@ -123,7 +123,7 @@ cp .env.example .env.local    # bun dev + E2E vars
 cp .env.example .env.staging  # optional: staging smoke / preview DB only
 ```
 
-GitHub Actions uses secrets `E2E_DATABASE_URL`, `E2E_ADMIN_PASSWORD`, `E2E_ADMIN_SESSION_SECRET`.
+GitHub Actions runs E2E and the migrations check against a throwaway `postgres:17` service container (`E2E_DATABASE_URL` + `E2E_SCHEMA` set in the workflow) — no external database or E2E secrets are required. Locally, set `E2E_DATABASE_URL` in `.env.local` to any disposable Postgres database; E2E helpers skip when it is unset and refuse to run if it matches `PROD_DATABASE_URL`.
 
 ## Class imports: never in CI
 

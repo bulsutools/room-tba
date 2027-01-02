@@ -7,12 +7,18 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import pg from "pg";
+import { sameDatabase } from "./e2e-schema";
 import { loadEnv } from "./load-env";
 
 loadEnv();
 
-const PROD_PROJECT_REF = "ccdqtmscmnixjbynwdvb";
-const E2E_PROJECT_REF = "yhzinxlakcewqjaqbbaj";
+function hostnameOf(url: string): string | null {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return null;
+  }
+}
 
 /** Initial introspection dump — commented out; never execute on live DBs. */
 const SKIP_FILES = new Set(["0000_smooth_spitfire.sql"]);
@@ -44,15 +50,25 @@ function resolveDatabaseUrl(): string {
     );
   }
 
-  if (prodOnly && !url.includes(PROD_PROJECT_REF)) {
-    throw new Error(
-      `Refusing prod apply: connection must include Supabase project ref ${PROD_PROJECT_REF}`,
-    );
+  if (prodOnly) {
+    const prodSuffix = process.env.PROD_DB_HOST_SUFFIX?.trim();
+    const host = hostnameOf(url);
+    if (prodSuffix && !host?.endsWith(prodSuffix)) {
+      throw new Error(
+        `Refusing prod apply: host ${host ?? url} does not match PROD_DB_HOST_SUFFIX ${prodSuffix}`,
+      );
+    }
   }
 
-  if (url.includes(E2E_PROJECT_REF)) {
+  const e2eUrl = process.env.E2E_DATABASE_URL?.trim();
+  const e2eSuffix = process.env.E2E_DB_HOST_SUFFIX?.trim();
+  const host = hostnameOf(url);
+  if (
+    (e2eUrl && sameDatabase(url, e2eUrl)) ||
+    (e2eSuffix && host?.endsWith(e2eSuffix))
+  ) {
     throw new Error(
-      `Refusing to apply migrations on E2E database (${E2E_PROJECT_REF}). Use e2e-reset-db instead.`,
+      "Refusing to apply migrations on the E2E database. Use e2e-reset-db instead.",
     );
   }
 

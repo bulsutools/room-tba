@@ -1,6 +1,6 @@
 /**
- * Reset E2E Supabase database and seed fixtures for integration + Playwright.
- * Refuses to run unless DATABASE_URL host contains the E2E project ref.
+ * Reset E2E Postgres database and seed fixtures for integration + Playwright.
+ * Requires an explicit `E2E_DATABASE_URL` (never production — guarded).
  *
  * With `E2E_SCHEMA` set the reset targets that schema instead of `public`
  * (#773): create it, replay the whole migration chain into it, seed, and let
@@ -10,13 +10,17 @@ import { hashPassword } from "../src/lib/auth/password-hash";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type pg from "pg";
-import { connectE2eClient, E2E_SCHEMA_PATTERN, e2eSchema } from "./e2e-schema";
+import {
+  connectE2eClient,
+  E2E_SCHEMA_PATTERN,
+  e2eSchema,
+  resolveE2eDatabaseUrl,
+} from "./e2e-schema";
 import { loadEnv } from "./load-env";
 import { campusTestFixtures } from "../src/campus.config";
 
 loadEnv();
 
-const E2E_PROJECT_REF = "yhzinxlakcewqjaqbbaj";
 const DEFAULT_E2E_PASSWORD = "e2e-test-password-change-me";
 
 export const E2E_FIXTURES = {
@@ -42,17 +46,17 @@ export const E2E_FIXTURES = {
   dormLon: campusTestFixtures.dormLon,
 } as const;
 
-/** Guard the target: E2E project, and an `e2e_*` schema when one is requested. */
-function assertE2eDatabase(url: string): string | null {
-  if (!url.includes(E2E_PROJECT_REF)) {
+/** Guard the target: explicit E2E_DATABASE_URL, and an `e2e_*` schema when one is requested. */
+function assertE2eDatabase(url: string | null): string | null {
+  if (!url) {
     throw new Error(
-      `Refusing to reset DB: host must include E2E project ref ${E2E_PROJECT_REF}.`,
+      "Refusing to reset DB: set E2E_DATABASE_URL to a disposable E2E database.",
     );
   }
   return e2eSchema();
 }
 
-/** Idempotent migrations needed before truncate/seed on the shared E2E project. */
+/** Idempotent migrations needed before truncate/seed on the shared E2E database. */
 const E2E_MIGRATION_FILES = [
   "0017_add_withdrawn_proposal_status.sql",
   "0018_contributions_ledger.sql",
@@ -200,12 +204,9 @@ async function sweepStaleSchemas(client: pg.Client) {
 }
 
 async function main() {
-  const databaseUrl =
-    process.env.E2E_DATABASE_URL?.trim() ||
-    process.env.DATABASE_URL?.trim() ||
-    "";
+  const databaseUrl = resolveE2eDatabaseUrl();
   if (!databaseUrl) {
-    throw new Error("E2E_DATABASE_URL or DATABASE_URL is required");
+    throw new Error("E2E_DATABASE_URL is required");
   }
   const schema = assertE2eDatabase(databaseUrl);
 

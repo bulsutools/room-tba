@@ -1,17 +1,14 @@
-import { connectE2eClient, type E2eClient } from "../../scripts/e2e-schema";
+import {
+  connectE2eClient,
+  resolveE2eDatabaseUrl,
+  type E2eClient,
+} from "../../scripts/e2e-schema";
 import { loadEnv } from "../../scripts/load-env";
 
 loadEnv();
 
-const E2E_PROJECT_REF = "yhzinxlakcewqjaqbbaj";
-
 export function e2eDatabaseUrl(): string | null {
-  const url =
-    process.env.E2E_DATABASE_URL?.trim() ||
-    process.env.DATABASE_URL?.trim() ||
-    "";
-  if (!url.includes(E2E_PROJECT_REF)) return null;
-  return url;
+  return resolveE2eDatabaseUrl();
 }
 
 export async function withE2eClient<T>(

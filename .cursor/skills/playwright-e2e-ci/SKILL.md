@@ -24,11 +24,11 @@ Full doc: [docs/testing.md](../../docs/testing.md). Handoff: [docs/e2e-discord-h
 
 | DB | Automation |
 | --- | --- |
-| **E2E** (`yhzinxlakcewqjaqbbaj`) | CI integration + Playwright; **mutating** |
+| **E2E** (ephemeral CI Postgres) | CI integration + Playwright + migrations; **mutating** |
 | **Staging** | `e2e:staging` smoke; read-only |
 | **Production** | **Never** automated writes |
 
-Env: `E2E_DATABASE_URL`, `E2E_ADMIN_PASSWORD`, `E2E_ADMIN_SESSION_SECRET` in GitHub Actions secrets.
+CI uses a local `postgres:17` service container (no secrets). Locally set `E2E_DATABASE_URL` in `.env.local` to a disposable Postgres; helpers refuse a URL matching `PROD_DATABASE_URL`.
 
 ## PR CI gating
 

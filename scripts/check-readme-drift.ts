@@ -11,7 +11,7 @@ const readme = readFileSync(readmePath, "utf8");
 const banned: { pattern: RegExp; hint: string }[] = [
   {
     pattern: /NEON_CONNECTION_STRING/i,
-    hint: "Runtime DB is Supabase via DATABASE_URL — not Neon.",
+    hint: "Runtime DB is Postgres via DATABASE_URL (Hyperdrive -> Neon in production); no NEON_CONNECTION_STRING var.",
   },
   {
     pattern: /data is stored in the info\.db/i,
