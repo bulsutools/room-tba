@@ -87,13 +87,23 @@ export async function getLocalJeepneyRoutes(): Promise<
       },
       stops: stops.rows
         .filter((stop) => stop.routeId === route.id)
-        .map(({ routeId: _, segmentFareRegular, segmentFareDiscounted, ...stop }) => ({
-          ...stop,
-          fare:
-            segmentFareRegular !== null && segmentFareDiscounted !== null
-              ? { regular: segmentFareRegular, discounted: segmentFareDiscounted }
-              : undefined,
-        })),
+        .map(
+          ({
+            routeId: _,
+            segmentFareRegular,
+            segmentFareDiscounted,
+            ...stop
+          }) => ({
+            ...stop,
+            fare:
+              segmentFareRegular !== null && segmentFareDiscounted !== null
+                ? {
+                    regular: segmentFareRegular,
+                    discounted: segmentFareDiscounted,
+                  }
+                : undefined,
+          }),
+        ),
     }));
   } catch {
     return undefined;

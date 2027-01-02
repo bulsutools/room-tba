@@ -23,7 +23,13 @@ import { parseTransitDataset } from "./lib/transit-dataset";
 loadEnv();
 
 const DRY_RUN = process.argv.includes("--dry-run");
-const DATASET_PATH = join(import.meta.dir, "..", "data", "transit", "routes.json");
+const DATASET_PATH = join(
+  import.meta.dir,
+  "..",
+  "data",
+  "transit",
+  "routes.json",
+);
 
 const connectionString = process.env.DATABASE_URL;
 if (!DRY_RUN && !connectionString) {
@@ -47,7 +53,9 @@ if (!parsed.ok) {
 }
 
 if (parsed.routes.length === 0) {
-  console.log("data/transit/routes.json is empty — nothing to seed (#7 pending).");
+  console.log(
+    "data/transit/routes.json is empty — nothing to seed (#7 pending).",
+  );
   process.exit(0);
 }
 
@@ -118,7 +126,5 @@ if (!DRY_RUN && added > 0) {
   }
 }
 
-console.log(
-  `${DRY_RUN ? "[dry-run] would add" : "Added"} ${added} route(s)`,
-);
+console.log(`${DRY_RUN ? "[dry-run] would add" : "Added"} ${added} route(s)`);
 if (!DRY_RUN) await client.end();

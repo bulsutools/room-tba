@@ -157,9 +157,7 @@ export function validateCreateProposalPatch(
           ? patch["courseCode"].trim()
           : "";
       const section =
-        typeof patch["section"] === "string"
-          ? patch["section"].trim()
-          : "";
+        typeof patch["section"] === "string" ? patch["section"].trim() : "";
       const type =
         typeof patch["type"] === "string" ? patch["type"].trim() : "";
       if (!courseCode || !section || !type) {

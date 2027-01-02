@@ -121,7 +121,10 @@ export function verifyAlabEnvelopeSignature(
   } catch {
     return { ok: false, error: "Malformed signature." };
   }
-  if (provided.length !== expected.length || !timingSafeEqual(provided, expected)) {
+  if (
+    provided.length !== expected.length ||
+    !timingSafeEqual(provided, expected)
+  ) {
     return { ok: false, error: "Invalid signature." };
   }
 
@@ -132,7 +135,9 @@ export function verifyAlabEnvelopeSignature(
   // longer lifetime than the documented exporter produces.
   if (
     envelope.exp >
-    nowSeconds + ALAB_ENVELOPE_MAX_FUTURE_SKEW_SECONDS + ALAB_ENVELOPE_TTL_SECONDS
+    nowSeconds +
+      ALAB_ENVELOPE_MAX_FUTURE_SKEW_SECONDS +
+      ALAB_ENVELOPE_TTL_SECONDS
   ) {
     return { ok: false, error: "Envelope expiry is too far in the future." };
   }

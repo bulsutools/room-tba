@@ -24,8 +24,16 @@
       "properties": {
         "id": { "type": "integer", "minimum": 1 },
         "label": { "type": "string", "maxLength": 120 },
-        "schoolYear": { "type": "string", "maxLength": 16, "examples": ["2026-2027"] },
-        "semester": { "type": "string", "maxLength": 12, "examples": ["1", "2", "midyear"] }
+        "schoolYear": {
+          "type": "string",
+          "maxLength": 16,
+          "examples": ["2026-2027"]
+        },
+        "semester": {
+          "type": "string",
+          "maxLength": 12,
+          "examples": ["1", "2", "midyear"]
+        }
       },
       "additionalProperties": true
     },
@@ -72,8 +80,16 @@
           "description": "Single meeting day. Accepts M/T/W/Th/F/S/Su, TH, or full English day names, any case.",
           "examples": ["M", "Th", "Friday"]
         },
-        "startTime": { "type": "string", "pattern": "^\\d{1,2}:\\d{2}$", "examples": ["07:00", "13:30"] },
-        "endTime": { "type": "string", "pattern": "^\\d{1,2}:\\d{2}$", "examples": ["08:30", "15:00"] },
+        "startTime": {
+          "type": "string",
+          "pattern": "^\\d{1,2}:\\d{2}$",
+          "examples": ["07:00", "13:30"]
+        },
+        "endTime": {
+          "type": "string",
+          "pattern": "^\\d{1,2}:\\d{2}$",
+          "examples": ["08:30", "15:00"]
+        },
         "mode": {
           "type": "string",
           "maxLength": 12,

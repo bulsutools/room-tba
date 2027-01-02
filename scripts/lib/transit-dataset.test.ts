@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import transitDataset from "../../data/transit/routes.json" with { type: "json" };
+import transitDataset from "../../data/transit/routes.json" with {
+  type: "json",
+};
 import { parseTransitDataset } from "./transit-dataset";
 
 const validRoute = {

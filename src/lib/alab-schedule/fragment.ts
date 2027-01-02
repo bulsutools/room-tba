@@ -6,10 +6,7 @@
  * client-side only — the payload never touches a server endpoint and nothing
  * is published; the parsed classes become an ordinary Planner plan.
  */
-import {
-  parseAlabSchedulePayload,
-  type AlabSchedulePayload,
-} from "./payload";
+import { parseAlabSchedulePayload, type AlabSchedulePayload } from "./payload";
 
 export const SCHEDULE_FRAGMENT_PREFIX = "#schedule=";
 

@@ -1287,24 +1287,17 @@ async function applyProposalPatch(proposal: EditProposalRow, editedBy: string) {
                 ? patch["courseCode"]
                 : "",
             section:
-              typeof patch["section"] === "string"
-                ? patch["section"]
-                : "",
-            type:
-              typeof patch["type"] === "string" ? patch["type"] : "",
+              typeof patch["section"] === "string" ? patch["section"] : "",
+            type: typeof patch["type"] === "string" ? patch["type"] : "",
             schedule: Array.isArray(patch["schedule"])
               ? patch["schedule"].filter(
                   (slot): slot is string => typeof slot === "string",
                 )
               : [],
             roomCode:
-              typeof patch["roomCode"] === "string"
-                ? patch["roomCode"]
-                : null,
+              typeof patch["roomCode"] === "string" ? patch["roomCode"] : null,
             roomName:
-              typeof patch["roomName"] === "string"
-                ? patch["roomName"]
-                : null,
+              typeof patch["roomName"] === "string" ? patch["roomName"] : null,
             courseTitle:
               typeof patch["courseTitle"] === "string"
                 ? patch["courseTitle"]
